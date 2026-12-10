@@ -159,15 +159,24 @@
               </p>
             </div>
             <div class="world-bottom">
-              <dl class="world-readout">
-                <div><dt>E</dt><dd id="world-energy">0.1250</dd></div>
-                <div><dt>D(E)</dt><dd id="world-d">0.8152</dd></div>
-                <div><dt>FIXED α = 1</dt><dd id="world-fixed">—</dd></div>
-                <div><dt>ADAPTIVE β = 0.5</dt><dd id="world-adaptive">—</dd></div>
-              </dl>
+              <div class="world-readout-group">
+                <dl class="world-readout">
+                  <div><dt>E</dt><dd id="world-energy">0.1250</dd></div>
+                  <div><dt>D(E)</dt><dd id="world-d">0.8152</dd></div>
+                  <div><dt>FIXED α = 1</dt><dd id="world-fixed">—</dd></div>
+                  <div><dt>ADAPTIVE β = 0.5</dt><dd id="world-adaptive">—</dd></div>
+                </dl>
+                <div class="world-launch-row">
+                  <button type="button" class="button-primary" id="world-launch">Launch a sample bundle</button>
+                  <p class="world-status" id="world-orbit-status" role="status" aria-live="polite">
+                    Click the surface to launch an ensemble; each trajectory is integrated at the current energy.
+                  </p>
+                </div>
+              </div>
               <p class="world-note">
                 Every curve is computed from the geometry module; the camera follows your scroll and the energy rises
-                toward <span class="math" data-tex="1/6"></span>, which is never reached.
+                toward <span class="math" data-tex="1/6"></span>, which is never reached. Click the surface to launch a
+                bundle of nearby initial conditions at the current energy — the closing dive is the fly-through.
               </p>
             </div>
           </div>
@@ -329,6 +338,15 @@
                   </p>
                 </div>
               </details>
+              <figure class="wheel-figure">
+                <div class="wheel" id="table-wheel" aria-hidden="true">
+                  <div class="wheel-inner" id="wheel-inner"></div>
+                </div>
+                <figcaption>
+                  Table 1 on a wheel: the six energies above, each with its own D(E) and turning radii, turning as the
+                  page scrolls. The table is the readable copy; this is the same data, drawn.
+                </figcaption>
+              </figure>
             </div>
           </div>
         </div>

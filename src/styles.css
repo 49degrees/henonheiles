@@ -1216,6 +1216,10 @@ input[type="range"] {
   height: 100%;
 }
 
+.world-fallback[hidden] {
+  display: none;
+}
+
 .world-fallback {
   position: absolute;
   inset: 120px 0 90px 0;
@@ -1271,9 +1275,15 @@ input[type="range"] {
   gap: 16px 28px;
 }
 
+.world-readout-group {
+  display: grid;
+  gap: 10px;
+  max-width: 62ch;
+}
+
 .world-readout {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
   background: var(--line);
@@ -1281,7 +1291,7 @@ input[type="range"] {
 }
 
 .world-readout > div {
-  min-width: 118px;
+  min-width: 0;
   padding: 8px 12px;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(4px);
@@ -1364,4 +1374,85 @@ input[type="range"] {
     height: 80vh;
     min-height: 460px;
   }
+}
+
+.world-status {
+  max-width: 46ch;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---------- table wheel ---------- */
+
+.wheel-figure {
+  margin-block: 30px 10px;
+}
+
+.wheel {
+  height: 186px;
+  perspective: 1000px;
+  overflow: hidden;
+}
+
+.wheel-inner {
+  position: relative;
+  width: 262px;
+  height: 112px;
+  margin: 36px auto;
+  transform-style: preserve-3d;
+}
+
+.wheel-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  text-align: center;
+  background: var(--paper-raised);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 6px 18px rgba(38, 35, 41, 0.06);
+  backface-visibility: hidden;
+}
+
+.wheel-face strong {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.wheel-face span {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-figure figcaption {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-inner {
+    transform: rotateY(-22deg);
+  }
+}
+
+.world-launch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  pointer-events: auto;
+}
+
+.world-launch-row .button-primary {
+  padding: 11px 16px;
+  gap: 18px;
+  font-size: 11px;
 }

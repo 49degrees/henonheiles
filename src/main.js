@@ -21,6 +21,9 @@ import { initPaperReader } from './reader.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
+const formatDriftValue = (value) =>
+  value === 0 ? '0' : value < 1e-3 ? value.toExponential(2) : value.toFixed(6);
+
 /* ---------- math ---------- */
 
 function typesetPageMath() {
@@ -134,7 +137,7 @@ async function initWorldSection() {
   if (!section || !canvas) return;
   // Three.js is its own chunk: the rest of the page never waits for it.
   const { initWorld } = await import('./scenes/world.js');
-  initWorld({
+  const stage = initWorld({
     section,
     canvas,
     fallback: $('#world-fallback'),
@@ -146,6 +149,144 @@ async function initWorldSection() {
     },
     reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
+
+  const status = $('#world-orbit-status');
+  if (!stage.supported || !stage.pick) {
+    const button = $('#world-launch');
+    if (button) button.hidden = true;
+    if (status) {
+      status.textContent = 'The 3D launching view needs WebGL, so it is not available here; the static figure and the research lab remain.';
+    }
+    return;
+  }
+  let worker = null;
+
+  function launchAt(point) {
+    if (!point) return;
+    const energy = Number(stage.energy);
+    const radius = Math.hypot(point.x, point.y);
+    const phi = Math.atan2(point.y, point.x);
+    const limit = boundaryRadius(energy, phi);
+    let x = point.x;
+    let y = point.y;
+    if (!(radius < limit * 0.97)) {
+      const r = 0.96 * limit;
+      x = r * Math.cos(phi);
+      y = r * Math.sin(phi);
+    }
+    if (!(energy - potential(x, y) > 0)) return;
+
+    if (worker) worker.terminate();
+    if (status) status.textContent = 'Integrating the bundle…';
+    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    worker.addEventListener('message', (event2) => {
+      const data = event2.data;
+      if (data.type !== 'ensemble-done') return;
+      stage.setOrbit(data.orbit);
+      stage.setEnsemble(data.trails, data.final);
+      if (status) {
+        status.textContent = `Launched ${data.count} nearby conditions at (${x.toFixed(3)}, ${y.toFixed(3)}), E = ${energy.toFixed(4)}; worst |ΔH| = ${formatDriftValue(data.maxDrift)} over the run. The bundle stays inside the well; the fade on exit is a display effect.`;
+      }
+      worker?.terminate();
+      worker = null;
+    });
+    worker.addEventListener('error', () => {
+      if (status) status.textContent = 'The integrator worker could not start, so no path was drawn.';
+      worker?.terminate();
+      worker = null;
+    });
+    worker.postMessage({
+      type: 'ensemble',
+      energy,
+      x,
+      y,
+      heading: phi + Math.PI / 2,
+      count: 48,
+      steps: 4000,
+      dt: DEFAULT_DT,
+    });
+  }
+
+  canvas.addEventListener('click', (event) => {
+    launchAt(stage.pick(event.clientX, event.clientY));
+  });
+
+  $('#world-launch')?.addEventListener('click', () => {
+    const energy = Number(stage.energy);
+    const phi = 0.9;
+    const radius = 0.55 * boundaryRadius(energy, phi);
+    launchAt({ x: radius * Math.cos(phi), y: radius * Math.sin(phi) });
+  });
+}
+
+/* ---------- Table 1 wheel ---------- */
+
+function initTableWheel() {
+  const wheel = $('#table-wheel');
+  const inner = $('#wheel-inner');
+  if (!wheel || !inner) return;
+
+  const count = TABLE_ROWS.length;
+  const radius = 225;
+  TABLE_ROWS.forEach(({ label, energy }, index) => {
+    const values = geometricValues(energy);
+    const face = document.createElement('div');
+    face.className = 'wheel-face';
+    face.style.transform = `rotateY(${(360 / count) * index}deg) translateZ(${radius}px)`;
+    const energyLine = document.createElement('span');
+    energyLine.textContent = `E = ${label}`;
+    const value = document.createElement('strong');
+    value.textContent = `D = ${values.D.toFixed(3)}`;
+    const radii = document.createElement('span');
+    radii.textContent = `r− ${values.rMinus.toFixed(3)} · r+ ${values.rPlus.toFixed(3)}`;
+    face.append(energyLine, value, radii);
+    inner.append(face);
+  });
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let target = 0;
+  let angle = 0;
+  let visible = false;
+  let running = false;
+
+  const measure = () => {
+    const rect = wheel.getBoundingClientRect();
+    const centre = rect.top + rect.height / 2 - window.innerHeight / 2;
+    // Half a turn through the reading pass.
+    target = -(centre / window.innerHeight) * 180;
+  };
+
+  const tick = () => {
+    running = false;
+    angle += (target - angle) * 0.12;
+    inner.style.transform = `rotateY(${angle}deg)`;
+    if (visible && Math.abs(target - angle) > 0.05) {
+      running = true;
+      requestAnimationFrame(tick);
+    }
+  };
+
+  const onScroll = () => {
+    if (!visible) return;
+    measure();
+    if (!running) {
+      running = true;
+      requestAnimationFrame(tick);
+    }
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries.some((entry) => entry.isIntersecting);
+    if (visible) onScroll();
+  });
+  observer.observe(wheel);
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  measure();
+  angle = target;
+  inner.style.transform = `rotateY(${angle}deg)`;
 }
 
 /* ---------- research lab and figures ---------- */
@@ -175,8 +316,7 @@ function initLab() {
   let orbitWorker = null;
   let orbitPoints = [];
 
-  const formatDrift = (value) =>
-    value === 0 ? '0' : value < 1e-3 ? value.toExponential(2) : value.toFixed(6);
+  const formatDrift = (value) => formatDriftValue(value);
 
   function stopOrbit(message) {
     if (orbitWorker) {
@@ -332,6 +472,7 @@ typesetPageMath();
 renderTable();
 initHero();
 initWorldSection();
+initTableWheel();
 initLab();
 
 initPaperReader({

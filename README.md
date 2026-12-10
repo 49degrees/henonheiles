@@ -28,9 +28,16 @@ runtime.
   energy.
 - A three-dimensional section draws the potential surface with Three.js: the bounded well at the
   current energy, the three saddle rays, and the fixed (`α = 1`) and adaptive (`β = 0.5`) threshold
-  level curves. Scroll raises the energy and moves the camera; the fixed curve simply does not
-  appear below `E = 9/64`, where no state can reach it. Without WebGL the same curves are shown as
-  a static top-view SVG, and reduced motion gets one fixed view.
+  level curves. Scroll raises the energy and moves the camera, and the last fifth of the section is
+  a fly-through that drops toward the well. The fixed curve simply does not appear below
+  `E = 9/64`, where no state can reach it. Without WebGL the same curves are shown as a static
+  top-view SVG, and reduced motion gets one fixed view.
+- Clicking the surface, or the "Launch a sample bundle" button, integrates a bundle of nearby
+  initial conditions at the current energy and reveals their paths in 3D: a violet central orbit
+  and a teal bundle of 48 members from the same fourth-order integrator. The bundle stays inside
+  the well; its fade at the end of the section is a display effect, not dynamics.
+- Table 1 also appears as a slowly turning wheel whose six faces carry the energy, `D(E)` and the
+  turning radii. It is decorative (`aria-hidden`); the readable table stays next to it.
 - The lab has an energy control (capped at 0.1665, below the escape energy 1/6) and a fixed
   threshold alpha, and reports `r−`, `r+`, `D(E)`, `β_eff`, the onset energy `E_α` and the
   maximum absolute excursion. Every value is a closed-form evaluation of equations (3), (4) and

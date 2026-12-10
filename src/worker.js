@@ -57,8 +57,37 @@ function runOrbit({ energy, x, y, heading, steps = DEFAULT_STEPS, dt = DEFAULT_D
   });
 }
 
+// A bundle of nearby initial conditions: the central path plus a small
+// deterministic ring around the launch point. Every member is integrated with
+// the same fourth-order step and stays inside the bounded well.
+function runEnsemble({ energy, x, y, heading, count = 48, steps = 4000, dt = DEFAULT_DT }) {
+  const trails = [];
+  const final = [];
+  let orbit = [];
+  let maxDrift = 0;
+
+  for (let k = 0; k < count; k++) {
+    const angle = (k / count) * Math.PI * 2;
+    const offset = 0.014 * Math.sqrt((k + 0.5) / count);
+    let state;
+    try {
+      state = launchState({ x: x + offset * Math.cos(angle), y: y + offset * Math.sin(angle) }, energy, heading);
+    } catch {
+      continue;
+    }
+    const result = integrate(state, { steps, dt, targetEnergy: energy, sampleEvery: 60 });
+    if (!orbit.length) orbit = result.samples;
+    trails.push(result.samples);
+    final.push([state.x, state.y]);
+    if (result.maxDrift > maxDrift) maxDrift = result.maxDrift;
+  }
+
+  self.postMessage({ type: 'ensemble-done', orbit, trails, final, count: trails.length, maxDrift });
+}
+
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'd-curve') postCurve(data.samples);
   else if (data.type === 'orbit') runOrbit(data);
+  else if (data.type === 'ensemble') runEnsemble(data);
 });

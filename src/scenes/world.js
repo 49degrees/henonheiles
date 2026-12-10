@@ -9,6 +9,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import {
   AmbientLight,
   BufferGeometry,
+  LineSegments,
   DirectionalLight,
   FrontSide,
   Float32BufferAttribute,
@@ -20,7 +21,11 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Points,
+  PointsMaterial,
+  Raycaster,
   Scene,
+  Vector2,
   SphereGeometry,
   Vector3,
   WebGLRenderer,
@@ -156,9 +161,10 @@ export function initWorld({ section, canvas, fallback, readouts, reduceMotion })
 
   const showFallback = () => {
     stage.fallbackShown = true;
-    if (canvas) canvas.hidden = true;
+    // SVG elements have no `hidden` IDL property, so drive the attribute.
+    if (canvas) canvas.setAttribute('hidden', '');
     if (fallback) {
-      fallback.hidden = false;
+      fallback.removeAttribute('hidden');
       renderFallbackFigure(fallback, stage.energy);
     }
     if (readouts) {
@@ -284,22 +290,131 @@ export function initWorld({ section, canvas, fallback, readouts, reduceMotion })
 
   function setProgress(progress) {
     stage.progress = progress;
-    const eased = smoothstep(0.04, 0.96, progress);
+    const eased = smoothstep(0.04, 0.9, progress);
     const energy = clamp(0.06 + (0.165 - 0.06) * eased, 0.06, 0.165);
     setEnergy(energy);
+    // The last fifth of the section is the fly-through: the camera drops
+    // toward the well while the energy finishes its approach to 1/6.
+    const dive = smoothstep(0.8, 1, progress);
     const angle = -0.5 + progress * 0.95;
     const fit = narrow ? 1.42 : 1;
-    const radius = (2.7 + progress * 0.35) * fit;
-    const height = (3.85 - progress * 1.05) * fit;
+    const radius = ((2.7 + progress * 0.35) * (1 - dive) + 1.9 * dive) * fit;
+    const height = ((3.85 - progress * 1.05) * (1 - dive) + 1.0 * dive) * fit;
     camera.position.set(radius * Math.sin(angle), height, radius * Math.cos(angle));
-    camera.lookAt(-0.22 * (narrow ? 0.2 : 1), 0.06, 0);
+    camera.lookAt(-0.22 * (narrow ? 0.2 : 1), 0.04 + dive * 0.04, 0);
+    // Display fade on exit only; the ensemble's dynamics stay bounded.
+    const fade = 1 - smoothstep(0.86, 0.99, progress);
+    if (ensembleMaterial) ensembleMaterial.opacity = fade;
+    if (ensembleTrailMaterial) ensembleTrailMaterial.opacity = 0.18 * fade;
     render();
   }
+
+  let orbitLine = null;
+  let ensembleLines = null;
+  let ensembleMaterial = null;
+  let ensembleTrailMaterial = null;
+
+  function setOrbit(points) {
+    if (orbitLine) {
+      world.remove(orbitLine);
+      orbitLine.geometry.dispose();
+      orbitLine = null;
+    }
+    if (!Array.isArray(points) || points.length < 2) {
+      render();
+      return;
+    }
+    const geometry = new LineGeometry();
+    geometry.setPositions(points.flatMap(([x, y]) => [x, potential(x, y) + 0.006, y]));
+    orbitLine = new Line2(geometry, new LineMaterial({ color: VIOLET, linewidth: 1.8 }));
+    orbitLine.material.resolution.set(size.width, size.height);
+    world.add(orbitLine);
+    render();
+  }
+
+  function setEnsemble(trails, final) {
+    clearEnsemble();
+    if (!Array.isArray(trails) || !trails.length) {
+      render();
+      return;
+    }
+    const positions = [];
+    for (const trail of trails) {
+      for (let i = 1; i < trail.length; i++) {
+        const [x0, y0] = trail[i - 1];
+        const [x1, y1] = trail[i];
+        positions.push(x0, potential(x0, y0) + 0.006, y0, x1, potential(x1, y1) + 0.006, y1);
+      }
+    }
+    ensembleTrailMaterial = new LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0.18 });
+    const lines = new LineSegments(
+      new BufferGeometry().setAttribute('position', new Float32BufferAttribute(positions, 3)),
+      ensembleTrailMaterial,
+    );
+    world.add(lines);
+    ensembleLines = lines;
+
+    const cloud = [];
+    for (const [x, y] of final) cloud.push(x, potential(x, y) + 0.008, y);
+    const points = new Points(
+      new BufferGeometry().setAttribute('position', new Float32BufferAttribute(cloud, 3)),
+      (ensembleMaterial = new PointsMaterial({
+        color: VIOLET,
+        size: 0.022,
+        transparent: true,
+        opacity: 1,
+        sizeAttenuation: true,
+      })),
+    );
+    world.add(points);
+    render();
+  }
+
+  function clearEnsemble() {
+    if (ensembleLines) {
+      world.remove(ensembleLines);
+      ensembleLines.geometry.dispose();
+      ensembleLines = null;
+    }
+    if (ensembleMaterial) {
+      const cloud = world.children.find((child) => child.isPoints && child.material === ensembleMaterial);
+      if (cloud) {
+        world.remove(cloud);
+        cloud.geometry.dispose();
+      }
+      ensembleMaterial = null;
+    }
+    ensembleTrailMaterial = null;
+  }
+
+  function clearPath() {
+    if (orbitLine) {
+      world.remove(orbitLine);
+      orbitLine.geometry.dispose();
+      orbitLine = null;
+    }
+    clearEnsemble();
+    render();
+  }
+
+  const raycaster = new Raycaster();
+  const pointer = new Vector2();
+  function pick(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObject(surface, false)[0];
+    if (!hit) return null;
+    return { x: hit.point.x, y: hit.point.z };
+  }
+
+  let size = { width: 1, height: 1 };
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     renderer.setSize(rect.width, rect.height, false);
+    size = { width: rect.width, height: rect.height };
     camera.aspect = rect.width / rect.height;
     narrow = camera.aspect < 1;
     camera.fov = narrow ? 54 : 40;
@@ -346,6 +461,10 @@ export function initWorld({ section, canvas, fallback, readouts, reduceMotion })
     onScroll();
   }
 
+  stage.pick = pick;
+  stage.setOrbit = setOrbit;
+  stage.setEnsemble = setEnsemble;
+  stage.clearPath = clearPath;
   stage.dispose = () => {
     observer.disconnect();
     renderer.dispose();
