@@ -2,18 +2,545 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f6f2" />
-    <meta name="description" content="An interactive research paper on geometric thresholds in the Hénon–Heiles system. Explore the exact bounded-well geometry and see how one fixed threshold changes meaning as the energy changes." />
+    <meta
+      name="description"
+      content="An interactive research paper on geometric thresholds in the Hénon–Heiles system. The exact bounded-well geometry, the turning radii, and how one fixed threshold changes meaning as the energy changes."
+    />
+    <meta property="og:type" content="article" />
     <meta property="og:title" content="Geometric Thresholds in the Hénon–Heiles System" />
-    <meta property="og:description" content="The same threshold is not the same test at different energies. An exact geometric journey through the Henon-Heiles system." />
+    <meta
+      property="og:description"
+      content="The same threshold is not the same test at different energies. An exact geometric journey through the Hénon–Heiles system."
+    />
+    <meta property="og:site_name" content="henonheiles.com" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Geometric Thresholds in the Hénon–Heiles System" />
+    <meta
+      name="twitter:description"
+      content="The same threshold is not the same test at different energies. An exact geometric journey through the Hénon–Heiles system."
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <title>Geometric Thresholds in the Hénon–Heiles System</title>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript><main style="max-width:760px;margin:80px auto;padding:24px;font-family:Georgia,serif;line-height:1.8"><h1>Geometric Thresholds in the Hénon–Heiles System</h1><p>J + V3 = E exactly. The available absolute cubic excursion changes with energy, so a fixed energy-relative threshold changes its geometric meaning. This calibration makes no claim about transport.</p><p>The interactive diagrams require JavaScript. The complete source paper, including every proof, reference, the verification code, and the original log, remains available as a readable text document.</p><a href="/research-paper.md">Read the complete research paper</a></main></noscript>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip-link" href="#main">Skip to the research</a>
+
+    <header class="site-header">
+      <a class="site-brand" href="#top" aria-label="Hénon–Heiles visual research paper, back to top">
+        <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+          <path
+            d="M22 3C20 14 15 20 4 32c13-4 23-4 36 0C29 20 24 14 22 3Z"
+            stroke="currentColor"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+          <path d="M22 10C20 17 17 22 10 29c9-3 15-3 24 0-7-7-10-12-12-19Z" stroke="currentColor" stroke-width=".8" />
+          <circle cx="22" cy="24" r="2.5" fill="currentColor" />
+        </svg>
+        <span>
+          HÉNON<span class="brand-slash">/</span>HEILES
+          <span class="brand-subtitle">A STUDY IN GEOMETRY</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#premise">The premise</a>
+        <a href="#geometry">The exact bound</a>
+        <a href="#lab">Research lab</a>
+        <a href="#references">References</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="motion-control"
+          id="motion-control"
+          aria-pressed="true"
+          title="Pause the scroll-driven geometry. It also pauses automatically if your system requests reduced motion."
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="1.6" /></svg>
+          <span id="motion-label">MOTION ON</span>
+        </button>
+        <button type="button" class="header-paper-link" id="open-paper">
+          Full paper
+          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 12h15M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <p class="motion-paused-notice" id="motion-note" hidden>MOTION PAUSED · STATIC READING</p>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="essay-title">
+        <div class="hero-art" aria-hidden="true">
+          <canvas id="hero-well" role="img" aria-label="The Hénon–Heiles potential surface with the exact bounded well at the displayed energy."></canvas>
+        </div>
+        <div class="hero-content page-gutter">
+          <p class="eyebrow">A VISUAL PAPER IN NONLINEAR DYNAMICS</p>
+          <h1 id="essay-title">Geometric thresholds in the <em>Hénon–Heiles</em> system.</h1>
+          <p class="hero-description">
+            The same threshold is not the same test at different energies. An exact geometric journey through the
+            Hénon–Heiles system.
+          </p>
+          <div class="hero-actions">
+            <a class="button-primary" href="#premise">
+              Follow the argument
+              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="transform: rotate(90deg)">
+                <path d="M4 12h15M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </a>
+            <a class="text-link" href="#lab">Enter the lab</a>
+          </div>
+        </div>
+        <div class="hero-footer page-gutter">
+          <span class="mono">GEOMETRIC THRESHOLDS / HÉNON–HEILES</span>
+          <span class="hero-scroll-hint">A CHANGE OF SCALE. A CHANGE OF MEANING.</span>
+        </div>
+      </section>
+
+      <section class="section" id="premise" aria-labelledby="premise-title">
+        <div class="page-gutter">
+          <div class="section-topline">
+            <span class="mono">01 / THE PREMISE</span>
+            <span class="mono">AN IDENTITY, NOT AN APPROXIMATION</span>
+          </div>
+          <div class="editorial-grid">
+            <aside class="section-rail">
+              <span class="mono">WHY THIS NOTE</span>
+              <p class="rail-note">A pedagogical calibration of one geometric scale.</p>
+            </aside>
+            <div class="editorial-content">
+              <h2 id="premise-title">Before asking how far a system moves, ask how much room it has.</h2>
+              <p>
+                The Hénon–Heiles system is a classical model of nonlinear dynamics with two degrees of freedom. Below
+                the escape energy, its motion has a bounded component.
+              </p>
+              <p>
+                A threshold expressed as a fixed fraction of energy sounds consistent. But as the well deforms, the
+                available perturbation changes. The same number can become a different test.
+              </p>
+              <div class="equation" data-tex="H=\underbrace{\tfrac12(p_x^2+p_y^2+x^2+y^2)}_{J\,:\,\text{harmonic energy}}+\underbrace{x^2y-\tfrac13y^3}_{V_3\,:\,\text{cubic potential}}=E" data-number="1"></div>
+              <p class="small-note">
+                The variables <span class="math" data-tex="x,y"></span> are positions;
+                <span class="math" data-tex="p_x,p_y"></span> are conjugate momenta. All energies and coordinates are
+                dimensionless. This is a worked criterion, not a claim that a published study uses it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="geometry" aria-labelledby="geometry-title">
+        <div class="page-gutter">
+          <div class="section-topline">
+            <span class="mono">02 / THE EXACT BOUND</span>
+            <span class="mono">LEMMA 1 + THEOREM 1</span>
+          </div>
+          <div class="editorial-grid">
+            <aside class="section-rail">
+              <span class="mono">DOMAIN</span>
+              <p class="rail-note">The escape energy is not included in the bounded-well theorem.</p>
+            </aside>
+            <div class="editorial-content">
+              <h2 id="geometry-title">The largest excursion lives at the edge.</h2>
+              <p class="section-lead">The geometry gives a global maximum, not merely a value along one trajectory.</p>
+              <p>
+                Let <span class="math" data-tex="D_E"></span> be the bounded connected component of
+                <span class="math" data-tex="\{V\le E\}"></span> containing the origin: the configuration-space
+                projection of the bounded energy surface. In polar coordinates,
+              </p>
+              <div class="equation" data-tex="V=\tfrac12r^2+\tfrac13r^3s,\qquad V_3=\tfrac13r^3s,\qquad s=\sin 3\varphi"></div>
+              <p>
+                The saddle-approach rays have <span class="math" data-tex="s=-1"></span>, negative
+                <span class="math" data-tex="V_3"></span>, and turning radius
+                <span class="math" data-tex="r_-"></span>. The steep rays have
+                <span class="math" data-tex="s=+1"></span>, positive <span class="math" data-tex="V_3"></span>, and
+                radius <span class="math" data-tex="r_+"></span>.
+              </p>
+              <p>
+                Along a ray, <span class="math" data-tex="g(r)=r^2/2+sr^3/3"></span> has
+                <span class="math" data-tex="g'(r)=r(1+sr)\gt 0"></span> on
+                <span class="math" data-tex="(0,1)"></span>, and
+                <span class="math" data-tex="g(1)\ge 1/6\gt E"></span>, so there is exactly one boundary radius
+                <span class="math" data-tex="r_b(\varphi)\in(0,1)"></span>. The unit circle excludes any route to
+                another component, so <span class="math" data-tex="D_E=\{r\le r_b(\varphi)\}"></span> is compact.
+              </p>
+              <p>
+                At fixed angle, <span class="math" data-tex="|V_3|=r^3|s|/3"></span> is nondecreasing in radius, so its
+                maximum over <span class="math" data-tex="D_E"></span> occurs on the boundary. The boundary radius
+                decreases with <span class="math" data-tex="s"></span>, hence
+                <span class="math" data-tex="r_-\gt r_+"></span>, and the negative excursion has the larger absolute
+                value.
+              </p>
+              <div class="equation" data-tex="\max_{D_E}|V_3|=\frac{r_-^3}{3}\qquad\max_{D_E}V_3=\frac{r_+^3}{3}" data-number="2"></div>
+              <div class="equation" data-tex="\theta=\arccos(1-12E)\qquad r_-=\tfrac12+\cos\!\left(\tfrac{\theta}{3}-\tfrac{2\pi}{3}\right)\qquad r_+=-\tfrac12-\cos\!\left(\tfrac{\theta}{3}+\tfrac{2\pi}{3}\right)" data-number="3"></div>
+              <p class="small-note">
+                A fraction here always means a fraction of the maximum absolute excursion, not of configuration-space
+                area and not of the peak-to-peak range.
+              </p>
+              <details>
+                <summary>Three real roots. One physical branch.</summary>
+                <div class="details-body">
+                  <p>
+                    The saddle equation <span class="math" data-tex="2r^3-3r^2+6E=0"></span>, under
+                    <span class="math" data-tex="r=u+1/2"></span>, becomes
+                  </p>
+                  <div class="equation" data-tex="u^3-\tfrac34u+(3E-\tfrac14)=0"></div>
+                  <p>
+                    Its discriminant <span class="math" data-tex="\Delta=243E(1/6-E)\gt 0"></span> gives three distinct
+                    real roots. Set <span class="math" data-tex="\theta=\arccos(1-12E)\in(0,\pi)"></span> and use the
+                    triple-angle identity. Only the branch in <span class="math" data-tex="(0,1)"></span> is the inner
+                    turning point; the steep equation is the saddle equation with
+                    <span class="math" data-tex="r\mapsto-r"></span>.
+                  </p>
+                </div>
+              </details>
+              <div class="equation" data-tex="r_-=\tfrac12\ \Rightarrow\ D(E)=\tfrac12\quad\text{at}\ E=\tfrac1{12},\qquad r_+=\tfrac{\sqrt3-1}{2}\ \Rightarrow\ \tfrac{3\sqrt3-5}{3}\approx 0.1962" data-number="EXACT"></div>
+              <p class="small-note">
+                The two numbers at <span class="math" data-tex="E=1/12"></span> describe different quantities: the
+                maximum absolute excursion and the positive steep-ray value.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="growth" aria-labelledby="growth-title">
+        <div class="page-gutter">
+          <div class="section-topline">
+            <span class="mono">THE GEOMETRIC CALIBRATION</span>
+            <span class="mono">FIGURE 1A / RECOMPUTED FROM EQ. (4)</span>
+          </div>
+          <div class="editorial-grid">
+            <aside class="section-rail">
+              <span class="mono">D(E)</span>
+              <p class="rail-note">The maximum absolute excursion, measured against energy.</p>
+            </aside>
+            <div class="editorial-content">
+              <h2 id="growth-title">The energy changes. So does the scale.</h2>
+              <p class="section-lead">The maximum absolute excursion, measured against energy, grows strictly.</p>
+              <div class="equation" data-tex="D(E)\equiv D_{\mathrm{abs}}^{\mathrm{geom}}(E)=\frac{|V_3|_{\max}}{E}=\frac{2r_-}{3-2r_-}" data-number="4"></div>
+              <figure class="figure">
+                <svg
+                  id="growth-chart"
+                  class="chart"
+                  viewBox="0 0 720 420"
+                  role="img"
+                  aria-labelledby="growth-chart-title growth-chart-desc"
+                >
+                  <title id="growth-chart-title">Figure 1a. D(E) rises strictly from near zero to the one-sided limit 2 at E = 1/6.</title>
+                  <desc id="growth-chart-desc">
+                    A violet curve of D(E) over 0 to 1/6, a dashed clay line at D = 1, and a marker at the crossing
+                    E = 9/64. The endpoint at E = 1/6 is an open one-sided limit, not an included energy.
+                  </desc>
+                </svg>
+                <figcaption>
+                  <strong>Figure 1a.</strong> The geometric bound (violet) crosses fixed
+                  <span class="math" data-tex="\alpha=1"></span> (dashed) at
+                  <span class="math" data-tex="E=9/64"></span>. The open endpoint is the limit
+                  <span class="math" data-tex="E\to1/6^-"></span>, not an included energy.
+                </figcaption>
+              </figure>
+              <p>
+                Both links in the chain are positive:
+                <span class="math" data-tex="\frac{dD}{dr_-}=\frac{6}{(3-2r_-)^2}\gt 0"></span> and
+                <span class="math" data-tex="\frac{dE}{dr_-}=r_-(1-r_-)\gt 0"></span>. Thus
+                <span class="math" data-tex="dD/dE\gt 0"></span> throughout the domain. As
+                <span class="math" data-tex="E\to0^+"></span>, <span class="math" data-tex="D\to0"></span>; as
+                <span class="math" data-tex="E\to1/6^-"></span>,
+                <span class="math" data-tex="D\to2"></span>.
+              </p>
+              <details>
+                <summary>Inspect the numerical evidence · Table 1</summary>
+                <div class="details-body">
+                  <div class="table-scroll">
+                    <table>
+                      <caption>Table 1. Turning radii and geometric bounds, evaluated by the site's geometry module.</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">E</th>
+                          <th scope="col">r−</th>
+                          <th scope="col">r+</th>
+                          <th scope="col">D abs</th>
+                          <th scope="col">positive steep V₃/E</th>
+                          <th scope="col">D range</th>
+                        </tr>
+                      </thead>
+                      <tbody id="table-1-body"></tbody>
+                      <tfoot>
+                        <tr class="limit-row">
+                          <td>1/6⁻ (limit)</td>
+                          <td>1.0000</td>
+                          <td>0.5000</td>
+                          <td>2.0000</td>
+                          <td>0.2500</td>
+                          <td>2.2500</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                  <p class="small-note">
+                    The last row is a one-sided limit. <span class="math" data-tex="E=1/6"></span> is outside Lemma 1
+                    and Theorem 1. The peak-to-peak ratio in the final column is not the normalization used here.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="normalization" aria-labelledby="normalization-title">
+        <div class="page-gutter">
+          <div class="section-topline">
+            <span class="mono">03 / FIX THE FRACTION</span>
+            <span class="mono">NOT THE THRESHOLD</span>
+          </div>
+          <div class="editorial-grid">
+            <aside class="section-rail">
+              <span class="mono">NORMALIZATION</span>
+              <p class="rail-note">Follow the changing geometric scale instead of holding the number.</p>
+            </aside>
+            <div class="editorial-content">
+              <h2 id="normalization-title">Same fraction. <em>Every energy.</em></h2>
+              <p class="section-lead">The correction is to follow the changing geometric scale.</p>
+              <div class="equation" data-tex="\alpha(E)=\beta D(E)" data-number="7"></div>
+              <p>
+                Here <span class="math" data-tex="\beta\in(0,1]"></span> is the chosen fraction of
+                <span class="math" data-tex="|V_3|_{\max}"></span>. The criterion then selects exactly those states
+                whose absolute cubic excursion reaches that fraction, at every energy.
+              </p>
+              <figure class="figure">
+                <svg
+                  id="comparison-chart"
+                  class="chart"
+                  viewBox="0 0 720 420"
+                  role="img"
+                  aria-labelledby="comparison-chart-title comparison-chart-desc"
+                >
+                  <title id="comparison-chart-title">Figure 1b. Fixed alpha = 1 against adaptive alpha(E) = 0.5 D(E).</title>
+                  <desc id="comparison-chart-desc">
+                    The fixed threshold sits at alpha 1 for every energy, while the adaptive threshold follows half of
+                    D(E) and stays at half the maximum absolute excursion.
+                  </desc>
+                </svg>
+                <figcaption>
+                  <strong>Figure 1b.</strong> Fixed <span class="math" data-tex="\alpha=1"></span> versus adaptive
+                  <span class="math" data-tex="\alpha(E)=0.5D(E)"></span>. The adaptive test stays at half the maximum
+                  absolute excursion, not half the area.
+                </figcaption>
+              </figure>
+              <h3>A fixed criterion has an onset energy.</h3>
+              <p>
+                Geometric attainability requires
+                <span class="math" data-tex="\beta_{\mathrm{eff}}=\alpha/D(E)\le1"></span>. Solving
+                <span class="math" data-tex="D(E)=\alpha"></span> gives
+              </p>
+              <div class="equation" data-tex="r_\alpha=\frac{3\alpha}{2(1+\alpha)},\qquad E_\alpha=\frac{r_\alpha^2(3-2r_\alpha)}{6}" data-number="7a"></div>
+              <ul class="onset-examples">
+                <li><span class="math" data-tex="\alpha=\tfrac14"></span> → <span class="math" data-tex="E_\alpha=0.036"></span></li>
+                <li><span class="math" data-tex="\alpha=\tfrac12"></span> → <span class="math" data-tex="E_\alpha=\tfrac1{12}"></span></li>
+                <li><span class="math" data-tex="\alpha=1"></span> → <span class="math" data-tex="E_\alpha=\tfrac9{64}"></span></li>
+              </ul>
+              <p>
+                Below the onset, no state in the well can meet the criterion. But a small threshold can be crossed by
+                libration alone: at <span class="math" data-tex="E=0.05"></span>, the maximum absolute cubic term is
+                about <span class="math" data-tex="0.0160"></span>, already 3.2 times the 10% threshold
+                <span class="math" data-tex="0.005"></span>. That first passage measures libration, not drift.
+              </p>
+              <details>
+                <summary>The small-energy asymptotic is local.</summary>
+                <div class="details-body">
+                  <div class="equation" data-tex="D(E)=\frac{2\sqrt2}{3}\sqrt E\,\left[1+\sqrt{2E}+O(E)\right]"></div>
+                  <p class="small-note">
+                    The cubic excursion scales as <span class="math" data-tex="E^{3/2}"></span> before division by
+                    <span class="math" data-tex="E"></span>. The leading term alone is within 5% only for
+                    <span class="math" data-tex="E\lesssim10^{-3}"></span>; at
+                    <span class="math" data-tex="E=0.01"></span> it is about 15% low. It is not a near-escape
+                    approximation.
+                  </p>
+                </div>
+              </details>
+              <p class="small-note">
+                Appendix log: Eq. (7a) gives 0.002430 at <span class="math" data-tex="\alpha=0.05"></span> and 0.008452
+                at <span class="math" data-tex="\alpha=0.10"></span>. The log in the appendix is the actual output of
+                the script, regenerated; an earlier log printed stale values and has been replaced. The lab below
+                evaluates Eq. (7a).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="lab" aria-labelledby="lab-title">
+        <div class="page-gutter">
+          <div class="section-topline">
+            <span class="mono">04 / RESEARCH LAB</span>
+            <span class="mono">EVERY NUMBER FROM EQUATIONS (3), (4), (7a)</span>
+          </div>
+          <div class="editorial-grid">
+            <aside class="section-rail">
+              <span class="mono">BOUNDED WELL</span>
+              <p class="rail-note">The control stops at 0.1665. The theorem itself holds only for 0 &lt; E &lt; 1/6.</p>
+            </aside>
+            <div class="editorial-content">
+              <h2 id="lab-title">Move the energy. Watch the fractions move.</h2>
+              <p class="section-lead">
+                These are closed-form evaluations, not simulated trajectories. The canvas draws the exact well at the
+                selected energy.
+              </p>
+              <div class="lab-layout">
+                <div class="lab-controls">
+                  <div class="control">
+                    <label class="control-label" for="energy-input">
+                      <span>ENERGY E</span>
+                      <span class="control-value" id="energy-value">0.1250</span>
+                    </label>
+                    <input id="energy-input" type="range" min="0.001" max="0.1665" step="0.0005" value="0.125" />
+                  </div>
+                  <div class="control">
+                    <label class="control-label" for="alpha-input">
+                      <span>FIXED THRESHOLD α</span>
+                      <span class="control-value" id="alpha-value">1.00</span>
+                    </label>
+                    <input id="alpha-input" type="range" min="0.05" max="1" step="0.01" value="1" />
+                  </div>
+                  <div class="presets" role="group" aria-label="Energy presets">
+                    <button type="button" data-energy="0.05">E = 0.05</button>
+                    <button type="button" data-energy="0.0833333">1/12</button>
+                    <button type="button" data-energy="0.1">0.10</button>
+                    <button type="button" data-energy="0.140625">9/64</button>
+                    <button type="button" data-energy="0.165">0.165</button>
+                    <button type="button" data-energy="0.1665">cap 0.1665</button>
+                  </div>
+                  <dl class="readouts">
+                    <div class="readout"><dt>r− (saddle-approach)</dt><dd id="readout-rminus">—</dd></div>
+                    <div class="readout"><dt>r+ (steep ray)</dt><dd id="readout-rplus">—</dd></div>
+                    <div class="readout"><dt>D(E) = |V₃|max / E</dt><dd id="readout-d">—</dd></div>
+                    <div class="readout"><dt>β_eff = α / D(E)</dt><dd id="readout-beta">—</dd></div>
+                    <div class="readout"><dt>onset E_α</dt><dd id="readout-onset">—</dd></div>
+                    <div class="readout"><dt>|V₃|max</dt><dd id="readout-maxabs">—</dd></div>
+                  </dl>
+                  <p class="verdict" id="verdict">
+                    <strong>ATTAINABILITY</strong>
+                    <span id="verdict-text">—</span>
+                  </p>
+                  <p class="lab-note">
+                    Attainable means a state inside the bounded well can reach the threshold. It is a geometric
+                    statement only: no crossing probability, passage time or transport is implied.
+                  </p>
+                </div>
+                <figure class="figure">
+                  <canvas id="lab-well" role="img" aria-label="The exact bounded well and potential surface at the selected energy."></canvas>
+                  <figcaption>
+                    The bounded well <span class="math" data-tex="D_E"></span> at the selected energy, with the three
+                    saddle rays. The well is drawn from the boundary radius in the geometry module.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="references" aria-labelledby="references-title">
+        <div class="page-gutter">
+          <div class="section-topline">
+            <span class="mono">REFERENCES &amp; REPRODUCIBILITY</span>
+            <button type="button" class="text-link" id="open-paper-2">Complete paper + Appendix A</button>
+          </div>
+          <h2 id="references-title" class="visually-hidden">References</h2>
+          <ol class="reference-list">
+            <li><span class="mono">[1]</span><p>M. Hénon and C. Heiles. <i>Astron. J.</i> <b>69</b>, 73 (1964).</p></li>
+            <li><span class="mono">[2]</span><p>G. Contopoulos. <i>Astron. J.</i> <b>75</b>, 96 (1970).</p></li>
+            <li><span class="mono">[3]</span><p>A. J. Lichtenberg and M. A. Lieberman. <i>Regular and Chaotic Dynamics</i>, 2nd ed. Springer (1992).</p></li>
+            <li><span class="mono">[4]</span><p>J. Milnor. <i>Morse Theory.</i> Princeton University Press (1963).</p></li>
+            <li><span class="mono">[5]</span><p>A. Hatcher. <i>Algebraic Topology.</i> Cambridge University Press (2002).</p></li>
+            <li><span class="mono">[6]</span><p>A. Deprit. <i>Celest. Mech.</i> <b>1</b>, 12 (1969).</p></li>
+            <li><span class="mono">[7]</span><p>G. Hori. <i>Publ. Astron. Soc. Jpn.</i> <b>18</b>, 287 (1966).</p></li>
+            <li><span class="mono">[8]</span><p>A. H. Nayfeh. <i>Perturbation Methods.</i> Wiley (1973).</p></li>
+            <li><span class="mono">[9]</span><p>R. S. MacKay, J. D. Meiss, and I. C. Percival. <i>Physica D</i> <b>13</b>, 55 (1984).</p></li>
+            <li><span class="mono">[10]</span><p>J. D. Meiss. <i>Rev. Mod. Phys.</i> <b>64</b>, 795 (1992).</p></li>
+            <li><span class="mono">[11]</span><p>F. G. Gustavson. <i>Astron. J.</i> <b>71</b>, 670 (1966).</p></li>
+            <li><span class="mono">[12]</span><p>M. Hénon. <i>Physica D</i> <b>5</b>, 412 (1982).</p></li>
+            <li><span class="mono">[13]</span><p>E. L. Kaplan and P. Meier. <i>J. Am. Stat. Assoc.</i> <b>53</b>, 457 (1958).</p></li>
+          </ol>
+          <div class="source-links">
+            <a href="/research-paper.md" download>Source draft (.md)</a>
+            <a href="/downloads/appendix_a.py" download>Verification script (.py)</a>
+            <a href="/downloads/figure1.svg" download>Recomputed Figure 1 (.svg)</a>
+            <a href="/downloads/original-output.txt" download>Original log (.txt)</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer page-gutter">
+      <a class="footer-brand" href="#top">
+        <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+          <path d="M22 3C20 14 15 20 4 32c13-4 23-4 36 0C29 20 24 14 22 3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          <circle cx="22" cy="24" r="2.5" fill="currentColor" />
+        </svg>
+        <span>Geometric Thresholds in the Hénon–Heiles System</span>
+      </a>
+      <p>An interactive companion by Jasper Liu.</p>
+      <a class="back-to-top" href="#top">Back to top</a>
+    </footer>
+
+    <dialog class="paper-reader" id="paper-reader" aria-label="Complete source research paper">
+      <div class="reader-header">
+        <div class="reader-brand">
+          <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <path d="M22 3C20 14 15 20 4 32c13-4 23-4 36 0C29 20 24 14 22 3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="22" cy="24" r="2.5" fill="currentColor" />
+          </svg>
+          <span>THE SOURCE PAPER</span>
+        </div>
+        <div class="reader-header-actions">
+          <a class="text-link" href="/research-paper.md" download>Source .md</a>
+          <button class="reader-close" type="button" data-close-paper autofocus>Back to the essay <span aria-hidden="true">×</span></button>
+        </div>
+      </div>
+      <div class="reader-body">
+        <nav class="reader-contents" id="paper-contents" aria-label="Paper contents">
+          <p class="eyebrow">CONTENTS</p>
+        </nav>
+        <article class="full-paper">
+          <aside class="source-review-note">
+            <strong>Editorial note.</strong> The appendix log below is the actual output of the script: it prints
+            <strong>0.002430</strong> for alpha 0.05 and <strong>0.008452</strong> for alpha 0.10, matching Eq. (7a).
+            An earlier version of this log printed 0.006024 and 0.010300; that stale text has been replaced.
+          </aside>
+          <div id="paper-text"></div>
+          <div class="reader-downloads">
+            <a href="/downloads/appendix_a.py" download>Download Appendix A (.py)</a>
+            <a href="/downloads/original-output.txt" download>Original logged output</a>
+            <a href="/downloads/figure1.svg" download>Recomputed Figure 1 (.svg)</a>
+          </div>
+        </article>
+      </div>
+    </dialog>
+
+    <noscript>
+      <main style="max-width: 760px; margin: 80px auto; padding: 24px; font-family: Georgia, serif; line-height: 1.8">
+        <h1>Geometric Thresholds in the Hénon–Heiles System</h1>
+        <p>
+          J + V₃ = E exactly. The available absolute cubic excursion changes with energy, so a fixed energy-relative
+          threshold changes its geometric meaning. This calibration makes no claim about transport.
+        </p>
+        <p>
+          The interactive diagrams require JavaScript. The complete source paper, including every proof, reference,
+          the verification code, and the original log, remains available as a readable text document.
+        </p>
+        <a href="/research-paper.md">Read the complete research paper</a>
+      </main>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
