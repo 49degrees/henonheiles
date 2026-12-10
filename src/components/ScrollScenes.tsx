@@ -16,9 +16,9 @@ export function Hero({ reduced }: { reduced: boolean }) {
       <div className="hero-content page-gutter">
         <p className="eyebrow hero-eyebrow"><span className="short-rule" /> A VISUAL PAPER IN NONLINEAR DYNAMICS</p>
         <h1 id="essay-title">
-          <span>Instability</span>
-          <span>is <em>not</em></span>
-          <span>transport<span className="title-period">.</span></span>
+          <span>Geometric</span>
+          <span>thresholds in the</span>
+          <span>H&eacute;non&ndash;Heiles system<span className="title-period">.</span></span>
         </h1>
         <p className="hero-description">The same threshold is not the same test<br className="desktop-break" /> at different energies. A geometric journey<br className="desktop-break" /> through the H&eacute;non&ndash;Heiles system.</p>
         <div className="hero-actions">
@@ -117,7 +117,7 @@ export function EndScene({ reduced, openPaper }: { reduced: boolean; openPaper: 
       </div>
       <p className="eyebrow">06 / WHAT THE GEOMETRY CAN SAY</p>
       <h2>Calibrate the scale.<br /><em>Not the claim.</em></h2>
-      <p className="end-lead">One exact geometric correction. No shortcut from instability to transport.</p>
+      <p className="end-lead">One exact geometric correction. Nothing beyond the calibration is claimed.</p>
       <ol className="limitations">
         <li><span>01</span>The normalization does not make crossing statistics dynamically invariant.</li>
         <li><span>02</span>Invariant structures may keep a trajectory from reaching the global maximum.</li>

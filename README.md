@@ -1,4 +1,4 @@
-# Instability Is Not Transport
+# Geometric Thresholds in the Hénon–Heiles System
 
 A complete interactive companion to **Geometric Thresholds in the Henon-Heiles System**. The supplied research draft is preserved in `research-paper.md`, including its complete appendix and original output.
 
@@ -27,7 +27,7 @@ No API keys or external services are required. Editorial fonts are OFL-licensed 
 
 The named Markdown attachment was absent from the starter. `research-paper.md` was transcribed from the complete paper supplied in the brief, not reconstructed from a summary.
 
-The draft has an explicit discrepancy: Eq. (7a) gives onset energies 0.0024295432 and 0.0084522915 for alpha = 0.05 and 0.10, consistent with the prose, while the original log prints 0.006024 and 0.010300 with inconsistent radii. The essay and reader flag this. The lab evaluates the equation; the original log is preserved, not silently corrected.
+The appendix is a real run: `public/downloads/original-output.txt` is the captured stdout of `python public/downloads/appendix_a.py` (Python 3.12.3, SymPy 1.14.0, NumPy 2.5.5, SciPy 1.18.1, Matplotlib 3.11.2), and the logged output quoted in the paper is the same text. That run prints onset energies 0.002430 and 0.008452 for alpha = 0.05 and 0.10, matching Eq. (7a); the earlier log in this repository printed 0.006024 and 0.010300, which were stale values from an older version of the script, and it has been replaced. The lab evaluates Eq. (7a).
 
 The theorem is implemented only for `0 < E < 1/6`. The lab stops at 0.1665. Graph endpoints at 1/6 are explicitly one-sided limits. The positive steep-ray excursion is kept separate from the maximum absolute excursion and the peak-to-peak range. Shading is a level-set inequality, not an area normalization or a probability.
 

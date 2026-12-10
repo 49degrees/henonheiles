@@ -136,7 +136,7 @@ test('complete paper has valid math, contents navigation, original log, and Esca
   await expect(page.locator('#source-section-6')).toBeInViewport();
   await page.getByRole('button', { name: 'A Code & original log' }).click();
   await expect(page.locator('#source-appendix')).toBeInViewport();
-  await expect(page.locator('.full-paper pre').last()).toContainText('E_alpha=0.006024');
+  await expect(page.locator('.full-paper pre').last()).toContainText('E_alpha=0.002430');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Full paper', exact: true })).toBeFocused();
@@ -154,7 +154,7 @@ test('publication downloads and essay anchors resolve without fallback pages', a
   const figure = await request.get('/downloads/figure1.svg');
   expect(figure.headers()['content-type']).toContain('image/svg+xml');
   const log = await request.get('/downloads/original-output.txt');
-  expect(await log.text()).toContain('r_alpha=0.2727, E_alpha=0.010300');
+  expect(await log.text()).toContain('r_alpha=0.1364, E_alpha=0.008452');
 });
 
 test('phone and tablet layouts recompose without horizontal page overflow', async ({ page }) => {

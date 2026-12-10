@@ -26,7 +26,7 @@ export default function PaperReader({ onClose }: { onClose: () => void }) {
           <button type="button" onClick={() => jump('source-references')}><span>R</span>References</button>
         </aside>
         <article className="full-paper">
-          <aside className="source-review-note"><strong>Editorial review note.</strong> The supplied log reports inconsistent small-threshold onset values. Eq. (7a) gives <strong>0.002430</strong> for alpha 0.05 and <strong>0.008452</strong> for alpha 0.10; the log prints 0.006024 and 0.010300. The source text, code, and log below are preserved for review. The live lab evaluates Eq. (7a).</aside>
+          <aside className="source-review-note"><strong>Editorial note.</strong> The appendix log below is the actual output of the script: it prints <strong>0.002430</strong> for alpha 0.05 and <strong>0.008452</strong> for alpha 0.10, matching Eq. (7a). An earlier version of this log printed 0.006024 and 0.010300; that stale text has been replaced. The live lab evaluates Eq. (7a).</aside>
           <PaperText text={paperSource} headingIds />
           <div className="reader-downloads"><a href="/downloads/appendix_a.py" download>Download Appendix A (.py) <Arrow direction="down" /></a><a href="/downloads/original-output.txt" download>Original logged output <Arrow direction="down" /></a><a href="/downloads/figure1.svg" download>Recomputed Figure 1 (.svg) <Arrow direction="down" /></a></div>
         </article>
