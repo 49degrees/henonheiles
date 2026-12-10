@@ -73,9 +73,11 @@ export function createWellScene(canvas, { mode = 'hero', energy = 0.125, progres
   if (!context) return null;
   const state = { energy, progress, mode };
   let size = { width: 0, height: 0 };
+  let view = null;
+  let orbit = null;
 
-  function projectFactory() {
-    const { angle, scale, centerX, centerY, tilt, zScale } = projection(size.width, size.height, state.mode, state.progress);
+  function projectFrom(projectionParams) {
+    const { angle, scale, centerX, centerY, tilt, zScale } = projectionParams;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     return ({ x, y, z }) => {
@@ -91,7 +93,8 @@ export function createWellScene(canvas, { mode = 'hero', energy = 0.125, progres
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-    const project = projectFactory();
+    view = projection(width, height, state.mode, state.progress);
+    const project = projectFrom(view);
     const hero = state.mode === 'hero';
     const flatten = hero ? smoothstep(0.12, 1, state.progress) * 0.62 : 0.55;
 
@@ -125,6 +128,26 @@ export function createWellScene(canvas, { mode = 'hero', energy = 0.125, progres
     context.strokeStyle = VIOLET;
     context.lineWidth = hero ? 2.3 : 2;
     context.stroke();
+
+    // An orbit is only ever drawn from integrator output handed in by the page.
+    if (orbit && orbit.length > 1) {
+      context.beginPath();
+      orbit.forEach(([x, y], index) => {
+        const [px, py] = project({ x, y, z: potential(x, y) });
+        if (index === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      });
+      context.strokeStyle = 'rgba(119, 83, 196, 0.72)';
+      context.lineWidth = 1.3;
+      context.lineJoin = 'round';
+      context.stroke();
+      const head = orbit[orbit.length - 1];
+      const [hx, hy] = project({ x: head[0], y: head[1], z: potential(head[0], head[1]) });
+      context.beginPath();
+      context.arc(hx, hy, 3.4, 0, Math.PI * 2);
+      context.fillStyle = VIOLET;
+      context.fill();
+    }
 
     // Rays stop at the actual saddle coordinates, not at the well boundary.
     const rays = [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6];
@@ -205,6 +228,25 @@ export function createWellScene(canvas, { mode = 'hero', energy = 0.125, progres
     setProgress(next) {
       state.progress = next;
       render();
+    },
+    setOrbit(points) {
+      orbit = Array.isArray(points) ? points : null;
+      render();
+    },
+    clearOrbit() {
+      orbit = null;
+      render();
+    },
+    // Screen (CSS px inside the canvas) to a configuration point on the plane
+    // z = planeZ, using the projection the last frame drew with.
+    screenToConfig(clientX, clientY, planeZ = state.energy) {
+      if (!view) return null;
+      const { angle, scale, centerX, centerY, tilt, zScale } = view;
+      const u = (clientX - centerX) / scale;
+      const v = ((centerY - clientY) / scale - planeZ * zScale) / tilt;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      return { x: u * cos + v * sin, y: -u * sin + v * cos };
     },
     render,
     destroy() {

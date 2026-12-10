@@ -7,11 +7,14 @@ import './styles.css';
 import { mathHtml } from './math.js';
 import {
   TABLE_ROWS,
+  boundaryRadius,
   clamp,
   geometricValues,
   mix,
+  potential,
   thresholdValues,
 } from './geometry.js';
+import { DEFAULT_DT, DEFAULT_STEPS } from './physics.js';
 import { createWellScene } from './scenes/well.js';
 import { renderComparisonChart, renderGrowthChart } from './scenes/chart.js';
 import { initPaperReader } from './reader.js';
@@ -140,6 +143,109 @@ function initLab() {
 
   const readout = (id) => $(`#${id}`);
 
+  const launchButton = $('#launch-orbit');
+  const orbitStatus = $('#orbit-status');
+  const driftMax = $('#drift-max');
+  const driftFinal = $('#drift-final');
+  const orbitSteps = $('#orbit-steps');
+  const orbitEnergy = $('#orbit-energy');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let orbitWorker = null;
+  let orbitPoints = [];
+
+  const formatDrift = (value) =>
+    value === 0 ? '0' : value < 1e-3 ? value.toExponential(2) : value.toFixed(6);
+
+  function stopOrbit(message) {
+    if (orbitWorker) {
+      orbitWorker.terminate();
+      orbitWorker = null;
+    }
+    orbitPoints = [];
+    labScene?.clearOrbit();
+    for (const element of [driftMax, driftFinal, orbitSteps, orbitEnergy]) {
+      if (element) element.textContent = '—';
+    }
+    if (orbitStatus && message) orbitStatus.textContent = message;
+  }
+
+  function launchOrbit(x, y, heading) {
+    const energy = Number(energyInput.value);
+    const radius = Math.hypot(x, y);
+    const phi = Math.atan2(y, x);
+    const limit = boundaryRadius(energy, phi);
+    let px = x;
+    let py = y;
+    if (!(radius < limit) || !(energy - potential(x, y) > 0)) {
+      const r = 0.98 * limit;
+      px = r * Math.cos(phi);
+      py = r * Math.sin(phi);
+    }
+
+    if (orbitWorker) orbitWorker.terminate();
+    orbitPoints = [];
+    labScene?.clearOrbit();
+    orbitStatus.textContent = `Integrating ${DEFAULT_STEPS.toLocaleString('en-US')} steps at dt = ${DEFAULT_DT}…`;
+    for (const element of [driftMax, driftFinal, orbitSteps]) {
+      if (element) element.textContent = '…';
+    }
+    if (orbitEnergy) orbitEnergy.textContent = energy.toFixed(4);
+
+    orbitWorker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    orbitWorker.addEventListener('message', (event) => {
+      const data = event.data;
+      if (data.type === 'orbit-batch') {
+        orbitPoints.push(...data.points);
+        if (!reduced) labScene?.setOrbit(orbitPoints.slice());
+      } else if (data.type === 'orbit-done') {
+        labScene?.setOrbit(orbitPoints.slice());
+        if (driftMax) driftMax.textContent = formatDrift(data.maxDrift);
+        if (driftFinal) driftFinal.textContent = formatDrift(data.finalDrift);
+        if (orbitSteps) orbitSteps.textContent = `${data.steps.toLocaleString('en-US')} × ${data.dt}`;
+        orbitStatus.textContent = `Launched at (${px.toFixed(3)}, ${py.toFixed(3)}) with V = ${potential(px, py).toFixed(4)} and E = ${energy.toFixed(4)}. The largest |ΔH| over ${data.steps.toLocaleString('en-US')} steps is ${formatDrift(data.maxDrift)}, with ${data.samples} drawn samples.`;
+        orbitWorker?.terminate();
+        orbitWorker = null;
+      } else if (data.type === 'orbit-error') {
+        orbitStatus.textContent = data.message;
+        orbitWorker?.terminate();
+        orbitWorker = null;
+      }
+    });
+    orbitWorker.addEventListener('error', () => {
+      orbitStatus.textContent = 'The integrator worker could not start, so no orbit was drawn.';
+      orbitWorker?.terminate();
+      orbitWorker = null;
+    });
+    orbitWorker.postMessage({
+      type: 'orbit',
+      energy,
+      x: px,
+      y: py,
+      heading,
+      steps: DEFAULT_STEPS,
+      dt: DEFAULT_DT,
+    });
+  }
+
+  launchButton?.addEventListener('click', () => {
+    const energy = Number(energyInput.value);
+    const phi = 0.9;
+    const radius = 0.55 * boundaryRadius(energy, phi);
+    launchOrbit(radius * Math.cos(phi), radius * Math.sin(phi), phi + Math.PI / 2);
+  });
+
+  labCanvas?.addEventListener('click', (event) => {
+    if (!labScene) return;
+    const rect = labCanvas.getBoundingClientRect();
+    const point = labScene.screenToConfig(
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+      Number(energyInput.value),
+    );
+    if (!point) return;
+    launchOrbit(point.x, point.y, Math.atan2(point.y, point.x) + Math.PI / 2);
+  });
+
   function update() {
     const energy = Number(energyInput.value);
     const alpha = Number(alphaInput.value);
@@ -162,6 +268,7 @@ function initLab() {
     }
 
     labScene?.setEnergy(energy);
+    stopOrbit('Energy changed. The previous orbit belonged to a different E; launch a new one.');
     if (growthChart) renderGrowthChart(growthChart, { markerEnergy: energy, samples: curveSamples });
     if (comparisonChart) renderComparisonChart(comparisonChart, { markerEnergy: energy });
   }

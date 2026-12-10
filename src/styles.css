@@ -1163,3 +1163,32 @@ input[type="range"] {
   border: 1px solid var(--line);
 }
 
+
+/* ---------- orbit panel ---------- */
+
+#lab-well {
+  cursor: crosshair;
+}
+
+.orbit-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.orbit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.orbit-readouts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.orbit-status {
+  min-height: 3.4em;
+}

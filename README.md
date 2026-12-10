@@ -28,7 +28,10 @@ runtime.
 - The lab has an energy control (capped at 0.1665, below the escape energy 1/6) and a fixed
   threshold alpha, and reports `r−`, `r+`, `D(E)`, `β_eff`, the onset energy `E_α` and the
   maximum absolute excursion. Every value is a closed-form evaluation of equations (3), (4) and
-  (7a); nothing is simulated.
+  (7a).
+- Launching an orbit — the button, or a click inside the drawn well — integrates a trajectory at
+  the selected energy with Yoshida's fourth-order symplectic step in a Web Worker and reports the
+  exact energy drift. Nothing about the orbit is scripted.
 - Figure 1a plots `D(E)` from the geometry module, with the fixed `α = 1` line and the crossing at
   `E = 9/64`. Figure 1b compares the fixed threshold with the adaptive `α(E) = 0.5 D(E)`.
 - Table 1 is generated from the same module at build/run time.
@@ -55,11 +58,15 @@ site says so.
 - `boundaryRadius(E, φ)` / `boundaryPoints(E)`: the unique inner root of `V = E` along a ray;
 - `TABLE_ROWS` for Table 1.
 
-`src/physics.js` holds the Hamiltonian, the harmonic/cubic split and Hamilton's vector field. The
-symplectic integrator, the energy-drift readout and any orbit belong to the next phase; Phase 1
-draws no trajectories.
+`src/physics.js` holds the Hamiltonian, the harmonic/cubic split, Hamilton's vector field and the
+Yoshida fourth-order integrator (`S4(h) = S2(w1 h) ∘ S2(w0 h) ∘ S2(w1 h)` over velocity Verlet).
+A launch point `(x, y)` needs `V(x, y) < E`; the momentum is tangential with `|p|²/2 = E − V`, so
+the state starts exactly on `H = E`. The site integrates 8 000 steps at `dt = 0.005` for the
+drawing and reports the largest `|ΔH|` seen; the test suite runs 100 000 steps at `dt = 0.005` and
+at `dt = 0.01` for `E = 0.05, 0.1, 0.15` and requires the drift to stay below `1e-9`.
 
-The node suite (`tests/geometry.test.js`) pins the paper's checks:
+The node suites (`tests/geometry.test.js`, `tests/physics.test.js`) pin the paper's checks and the
+integrator's behaviour:
 
 - `r_− = 1/2` and `D = 1/2` at `E = 1/12`;
 - `D = 1` at `E = 9/64`;
@@ -67,14 +74,20 @@ The node suite (`tests/geometry.test.js`) pins the paper's checks:
 - `D` strictly increasing over the domain;
 - `E_α = 0.002430, 0.008452, 0.036, 1/12, 0.118076, 9/64` for `α = 0.05, 0.10, 0.25, 0.5, 0.75, 1`.
 
+For the physics:
+
+- the step is fourth order (the drift ratio between `dt` and `dt/2` is near 16, not 4);
+- `max |ΔH| < 1e-9` over 100 000 steps at `E = 0.05, 0.1, 0.15`, at both `dt = 0.005` and `dt = 0.01`;
+- a launch point outside the well is rejected, and the orbit stays inside it.
+
 ## Project map
 
 - `index.html`: the whole page, including the dialog shell and the noscript fallback.
 - `src/main.js`: page entry — typesets math, fills Table 1, wires the lab, the figures, the hero
   scene and the paper reader.
 - `src/geometry.js`: the numerical model (above).
-- `src/physics.js`: Hamiltonian and vector field for the next phase.
-- `src/worker.js`: `D(E)` curve sampling off the main thread.
+- `src/physics.js`: Hamiltonian, vector field, Yoshida fourth-order integrator, launch states.
+- `src/worker.js`: `D(E)` curve sampling and orbit integration off the main thread.
 - `src/markdown.js`: markdown plus KaTeX, with math extracted before markdown runs.
 - `src/reader.js`: the paper dialog — rendering, contents, focus and Escape handling.
 - `src/scenes/well.js`: the potential-surface and bounded-well canvas.

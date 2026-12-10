@@ -391,8 +391,8 @@
             <div class="editorial-content">
               <h2 id="lab-title">Move the energy. Watch the fractions move.</h2>
               <p class="section-lead">
-                These are closed-form evaluations, not simulated trajectories. The canvas draws the exact well at the
-                selected energy.
+                The readouts are closed-form evaluations. The orbit is the one simulated object here: it comes from the
+                fourth-order symplectic integrator, launched at the selected energy.
               </p>
               <div class="lab-layout">
                 <div class="lab-controls">
@@ -439,8 +439,25 @@
                   <canvas id="lab-well" role="img" aria-label="The exact bounded well and potential surface at the selected energy."></canvas>
                   <figcaption>
                     The bounded well <span class="math" data-tex="D_E"></span> at the selected energy, with the three
-                    saddle rays. The well is drawn from the boundary radius in the geometry module.
+                    saddle rays, drawn from the boundary radius in the geometry module. A launched orbit is the
+                    output of the fourth-order symplectic integrator, never a scripted path.
                   </figcaption>
+                  <div class="orbit-panel">
+                    <div class="orbit-actions">
+                      <button type="button" class="button-primary" id="launch-orbit">Launch a sample orbit</button>
+                      <span class="small-note">or click inside the well</span>
+                    </div>
+                    <dl class="readouts orbit-readouts">
+                      <div class="readout"><dt>max |ΔH| over the run</dt><dd id="drift-max">—</dd></div>
+                      <div class="readout"><dt>final |ΔH|</dt><dd id="drift-final">—</dd></div>
+                      <div class="readout"><dt>steps × dt</dt><dd id="orbit-steps">—</dd></div>
+                      <div class="readout"><dt>orbit energy E</dt><dd id="orbit-energy">—</dd></div>
+                    </dl>
+                    <p class="small-note orbit-status" id="orbit-status" role="status" aria-live="polite">
+                      The orbit is integrated at the selected energy with Yoshida's fourth-order step. The drift
+                      readout is the exact Hamiltonian difference, measured at every step.
+                    </p>
+                  </div>
                 </figure>
               </div>
             </div>
