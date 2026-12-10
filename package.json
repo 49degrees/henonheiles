@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "katex": "^0.19.1",
-    "marked": "^18.4.1"
+    "marked": "^18.4.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "vite": "^7.3.7"

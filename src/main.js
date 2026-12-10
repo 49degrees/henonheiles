@@ -126,6 +126,28 @@ function initHero() {
   paint();
 }
 
+/* ---------- 3D world ---------- */
+
+async function initWorldSection() {
+  const section = $('#world');
+  const canvas = $('#world-canvas');
+  if (!section || !canvas) return;
+  // Three.js is its own chunk: the rest of the page never waits for it.
+  const { initWorld } = await import('./scenes/world.js');
+  initWorld({
+    section,
+    canvas,
+    fallback: $('#world-fallback'),
+    readouts: {
+      energy: $('#world-energy'),
+      d: $('#world-d'),
+      fixed: $('#world-fixed'),
+      adaptive: $('#world-adaptive'),
+    },
+    reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  });
+}
+
 /* ---------- research lab and figures ---------- */
 
 function initLab() {
@@ -309,6 +331,7 @@ function initLab() {
 typesetPageMath();
 renderTable();
 initHero();
+initWorldSection();
 initLab();
 
 initPaperReader({

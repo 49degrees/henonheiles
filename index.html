@@ -48,6 +48,7 @@
 
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#premise">The premise</a>
+        <a href="#world">The world</a>
         <a href="#geometry">The exact bound</a>
         <a href="#lab">Research lab</a>
         <a href="#references">References</a>
@@ -135,10 +136,48 @@
         </div>
       </section>
 
+      <section class="world-section" id="world" aria-labelledby="world-title">
+        <div class="world-sticky">
+          <canvas
+            id="world-canvas"
+            role="img"
+            aria-label="The Hénon–Heiles potential surface in three dimensions, with the bounded well contour, the three saddle rays and the fixed and adaptive threshold curves at the current energy."
+          ></canvas>
+          <svg id="world-fallback" class="world-fallback" hidden role="img" aria-label="Static top view of the bounded well, the saddle rays and the adaptive threshold at the current energy; WebGL is unavailable."></svg>
+          <div class="world-overlay page-gutter">
+            <div class="world-copy">
+              <div class="section-topline">
+                <span class="mono">02 / THE THREE-DIMENSIONAL WELL</span>
+                <span class="mono">SCROLL RAISES E</span>
+              </div>
+              <h2 id="world-title">A well that keeps its rule and changes its shape.</h2>
+              <p>
+                The surface is V. The violet contour is the bounded well at the current energy. Teal is the adaptive
+                threshold at half the maximum absolute excursion; clay is the fixed
+                <span class="math" data-tex="\alpha=1"></span>, which no state can reach below
+                <span class="math" data-tex="E=9/64"></span>.
+              </p>
+            </div>
+            <div class="world-bottom">
+              <dl class="world-readout">
+                <div><dt>E</dt><dd id="world-energy">0.1250</dd></div>
+                <div><dt>D(E)</dt><dd id="world-d">0.8152</dd></div>
+                <div><dt>FIXED α = 1</dt><dd id="world-fixed">—</dd></div>
+                <div><dt>ADAPTIVE β = 0.5</dt><dd id="world-adaptive">—</dd></div>
+              </dl>
+              <p class="world-note">
+                Every curve is computed from the geometry module; the camera follows your scroll and the energy rises
+                toward <span class="math" data-tex="1/6"></span>, which is never reached.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="geometry" aria-labelledby="geometry-title">
         <div class="page-gutter">
           <div class="section-topline">
-            <span class="mono">02 / THE EXACT BOUND</span>
+            <span class="mono">03 / THE EXACT BOUND</span>
             <span class="mono">LEMMA 1 + THEOREM 1</span>
           </div>
           <div class="editorial-grid">
@@ -298,7 +337,7 @@
       <section class="section" id="normalization" aria-labelledby="normalization-title">
         <div class="page-gutter">
           <div class="section-topline">
-            <span class="mono">03 / FIX THE FRACTION</span>
+            <span class="mono">04 / FIX THE FRACTION</span>
             <span class="mono">NOT THE THRESHOLD</span>
           </div>
           <div class="editorial-grid">
@@ -380,7 +419,7 @@
       <section class="section" id="lab" aria-labelledby="lab-title">
         <div class="page-gutter">
           <div class="section-topline">
-            <span class="mono">04 / RESEARCH LAB</span>
+            <span class="mono">05 / RESEARCH LAB</span>
             <span class="mono">EVERY NUMBER FROM EQUATIONS (3), (4), (7a)</span>
           </div>
           <div class="editorial-grid">

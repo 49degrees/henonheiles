@@ -4,8 +4,9 @@ An interactive companion to the note **Geometric Thresholds in the Hénon–Heil
 complete paper, including its appendix and the original logged output, ships in
 `research-paper.md` and is readable in the site.
 
-The stack is plain JavaScript (ES modules), HTML and CSS, built by Vite. There is no React, no
-TypeScript, no Tailwind and no browser-test framework.
+The stack is plain JavaScript (ES modules), HTML and CSS, built by Vite, with Three.js for the
+three-dimensional section and KaTeX for the paper's mathematics. There is no React, no TypeScript,
+no Tailwind and no browser-test framework.
 
 ## Run
 
@@ -25,6 +26,11 @@ runtime.
 - The hero and the research lab draw the exact bounded well and the potential surface from the
   geometry module: the boundary radius is solved per ray, and the well is drawn at the selected
   energy.
+- A three-dimensional section draws the potential surface with Three.js: the bounded well at the
+  current energy, the three saddle rays, and the fixed (`α = 1`) and adaptive (`β = 0.5`) threshold
+  level curves. Scroll raises the energy and moves the camera; the fixed curve simply does not
+  appear below `E = 9/64`, where no state can reach it. Without WebGL the same curves are shown as
+  a static top-view SVG, and reduced motion gets one fixed view.
 - The lab has an energy control (capped at 0.1665, below the escape energy 1/6) and a fixed
   threshold alpha, and reports `r−`, `r+`, `D(E)`, `β_eff`, the onset energy `E_α` and the
   maximum absolute excursion. Every value is a closed-form evaluation of equations (3), (4) and
@@ -92,6 +98,8 @@ For the physics:
 - `src/reader.js`: the paper dialog — rendering, contents, focus and Escape handling.
 - `src/scenes/well.js`: the potential-surface and bounded-well canvas.
 - `src/scenes/chart.js`: the two SVG figures.
+- `src/scenes/world.js`: the Three.js world, loaded as its own chunk; also the no-WebGL static
+  figure.
 - `src/styles.css`, `src/fonts.css`: the design, and self-hosted woff2 faces.
 - `public/fonts/`: Instrument Serif, DM Sans and IBM Plex Mono woff2 files with their OFL texts.
 - `public/downloads/`: Appendix A script, original log and the recomputed Figure 1.
