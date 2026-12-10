@@ -181,7 +181,7 @@ export function createWellScene(canvas, { mode = 'hero', energy = 0.125, progres
     const sampleRadius = 0.72 * boundaryRadius(boundedEnergy, samplePhi);
     const sampleX = sampleRadius * Math.cos(samplePhi);
     const sampleY = sampleRadius * Math.sin(samplePhi);
-    if (sampleRadius > 0) {
+    if (sampleRadius > 0 && !orbit) {
       const sample = project({ x: sampleX, y: sampleY, z: cubicPotential(sampleX, sampleY) });
       const origin = project({ x: 0, y: 0, z: 0 });
       context.beginPath();
