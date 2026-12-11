@@ -63,12 +63,14 @@
             <path id="hero-contour-low" class="hero-contour hero-contour-low" d="" aria-hidden="true" />
             <path id="hero-contour-mid" class="hero-contour hero-contour-mid" d="" aria-hidden="true" />
             <path id="hero-contour-high" class="hero-contour hero-contour-high" d="" aria-hidden="true" />
+            <path id="hero-active-contour" class="hero-active-contour" d="" pathLength="1" aria-hidden="true" />
+            <circle id="hero-sample-dot" class="hero-sample-dot" cx="320" cy="260" r="4" aria-hidden="true" />
             <text x="575" y="255" class="hero-axis-label" aria-hidden="true">x</text>
             <text x="327" y="30" class="hero-axis-label" aria-hidden="true">y</text>
             <text x="77" y="286" class="hero-tick" aria-hidden="true">−0.5</text>
             <text x="537" y="286" class="hero-tick" aria-hidden="true">0.5</text>
           </svg>
-          <figcaption id="hero-figure-caption"><span class="legend-line low"></span><span>E=.05</span><span class="legend-line mid"></span><span>E=.10</span><span class="legend-line high"></span><span>E=.15</span><span class="figure-caption-note">exact level sets · not trajectories</span></figcaption>
+          <figcaption id="hero-figure-caption"><span class="legend-line low"></span><span>E=.05</span><span class="legend-line mid"></span><span>E=.10</span><span class="legend-line high"></span><span>E=.15</span><span id="hero-scroll-readout" class="figure-caption-note">scroll to unfold · E=.0500</span><span class="figure-caption-note">exact level sets · not trajectories</span></figcaption>
         </figure>
         <div class="hero-footer"><span>01 — A GEOMETRIC CALIBRATION</span><a href="#argument">SCROLL TO BEGIN <span aria-hidden="true">↓</span></a><span>0 &lt; E &lt; 1/6</span></div>
       </section>
@@ -89,6 +91,45 @@
           <p class="identity-note">An exact identity along every trajectory—not an approximation. All coordinates and energies are dimensionless.</p>
         </div>
         <p class="argument-footnote">This is a worked geometric criterion. We do not claim that a published study uses this threshold, and we make no claim about transport.</p>
+      </section>
+
+      <section class="argument-journey" data-scroll-scene="argument" aria-labelledby="argument-journey-title">
+        <div id="argument-journey-title" class="section-topline"><span>THE ARGUMENT / IN MOTION</span><span id="journey-step-readout">SCROLL TO UNFOLD</span></div>
+        <div class="argument-journey-layout">
+          <figure class="journey-visual" aria-labelledby="journey-visual-title journey-visual-caption">
+            <div class="journey-visual-heading"><div><p class="eyebrow">ONE WELL · FOUR BEATS</p><h2 id="journey-visual-title">A changing<br /><em>geometric scale.</em></h2></div><span class="journey-energy-tag">E = <output id="journey-energy">0.0500</output></span></div>
+            <svg id="journey-well" viewBox="0 0 440 440" role="img" aria-labelledby="journey-well-title journey-well-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="journey-well-title">A scroll-linked exact bounded-well contour</title>
+              <desc id="journey-well-desc">The Hénon–Heiles configuration-space contour grows with energy. A single highlighted point is an algebraic sample, not a simulated orbit.</desc>
+              <g class="journey-grid" aria-hidden="true"><circle cx="220" cy="220" r="65" /><circle cx="220" cy="220" r="130" /><circle cx="220" cy="220" r="195" /></g>
+              <path class="journey-axes" d="M18 220H422M220 18V422" aria-hidden="true" />
+              <path id="journey-boundary" class="journey-boundary" d="" aria-hidden="true" />
+              <circle id="journey-sample" class="journey-sample" cx="220" cy="220" r="5" aria-hidden="true" />
+              <text class="journey-axis-label" x="407" y="210" aria-hidden="true">x</text><text class="journey-axis-label" x="230" y="34" aria-hidden="true">y</text>
+            </svg>
+            <div class="journey-readouts" aria-label="Scroll-linked geometry values">
+              <div><span>ENERGY E</span><output id="journey-energy-small">0.0500</output></div>
+              <div><span>INNER RADIUS r<sub>−</sub></span><output id="journey-radius">0.3633</output></div>
+              <div><span>ABSOLUTE BOUND D(E)</span><output id="journey-bound">0.3196</output></div>
+            </div>
+            <div class="journey-balance" aria-label="Exact identity, J plus V three equals E">
+              <span>J = <output id="journey-action">0.0500</output></span><b>+</b><span>V<sub>3</sub> = <output id="journey-cubic">0.0000</output></span><b>=</b><span>E = <output id="journey-energy-balance">0.0500</output></span>
+            </div>
+            <div class="journey-meter" aria-label="Fixed and adaptive thresholds compared with the available maximum">
+              <div class="journey-meter-heading"><span>AVAILABLE ABSOLUTE RANGE / E</span><span id="journey-threshold-mode">FIXED α = 1</span></div>
+              <div class="journey-meter-track"><span id="journey-range-fill"></span><i id="journey-fixed-marker" aria-hidden="true"></i><i id="journey-adaptive-marker" aria-hidden="true"></i></div>
+              <div class="journey-meter-ticks"><span>0</span><span>1</span><span>2</span></div>
+              <p id="journey-verdict">The fixed threshold is above the available maximum.</p>
+            </div>
+            <figcaption id="journey-visual-caption">Scroll grows the exact level set and moves a configuration sample. The point is not a simulated trajectory.</figcaption>
+          </figure>
+          <div class="argument-journey-steps">
+            <article class="journey-beat is-active" data-scroll-beat="0"><span class="journey-beat-number">01 / 04 · THE IDENTITY</span><h2>An identity.<br /><em>Not an approximation.</em></h2><p>The harmonic energy <i>J</i> and cubic potential <i>V<sub>3</sub></i> add to the conserved energy exactly: <i>J(t) + V<sub>3</sub>(q(t)) = E</i>.</p><p class="journey-note">The contour is an available configuration set. It does not tell us which points a particular orbit visits.</p></article>
+            <article class="journey-beat" data-scroll-beat="1"><span class="journey-beat-number">02 / 04 · THE WELL</span><h2>The energy rises.<br /><em>The well changes.</em></h2><p>As <i>E</i> approaches <i>1/6</i> from below, the bounded contour stretches toward its three saddle approaches. The global absolute cubic excursion grows with it.</p><p class="journey-note">The animation stays within <i>0 &lt; E &lt; 1/6</i>; it does not animate through the escape energy.</p></article>
+            <article class="journey-beat" data-scroll-beat="2"><span class="journey-beat-number">03 / 04 · THE FIXED TEST</span><h2>A fixed threshold.<br /><em>A moving target.</em></h2><p>With <i>α = 1</i>, the required fraction is <i>β<sub>eff</sub> = α / D(E)</i>. The available maximum changes as the contour expands.</p><p class="journey-note">Below <i>E = 9/64</i>, the fixed threshold is geometrically unattainable anywhere in the bounded well.</p></article>
+            <article class="journey-beat" data-scroll-beat="3"><span class="journey-beat-number">04 / 04 · THE CALIBRATION</span><h2>Hold the fraction.<br /><em>Let the threshold move.</em></h2><p>Choose <i>β = 0.5</i> of the global maximum and set <i>α(E) = βD(E)</i>. The normalized marker then stays at one-half.</p><p class="journey-note">This calibrates a geometric scale; it says nothing about crossing probabilities, passage times, or transport.</p></article>
+          </div>
+        </div>
       </section>
 
       <section id="geometry" class="geometry-section section-pad" aria-labelledby="geometry-title">
@@ -124,13 +165,17 @@
               <desc id="geometry-chart-desc">The exact ratio starts near 0.32 at energy 0.05 and approaches the one-sided limit 2 as energy approaches one sixth from below.</desc>
               <path class="chart-grid" d="M68 250H620M68 170H620M68 90H620M68 30H620" aria-hidden="true" />
               <path class="chart-axis" d="M68 26V250H620" aria-hidden="true" />
-              <path id="geometry-chart-curve" class="geometry-chart-curve" d="" aria-hidden="true" />
+              <path id="geometry-chart-guide" class="geometry-chart-guide" d="" aria-hidden="true" />
+              <path id="geometry-chart-curve" class="geometry-chart-curve" d="" pathLength="1" aria-hidden="true" />
               <line id="geometry-chart-cursor" class="geometry-chart-cursor" x1="0" y1="30" x2="0" y2="250" aria-hidden="true" />
               <circle id="geometry-chart-point" class="geometry-chart-point" cx="0" cy="0" r="5" aria-hidden="true" />
+              <line id="geometry-scroll-cursor" class="geometry-scroll-cursor" x1="0" y1="30" x2="0" y2="250" visibility="hidden" aria-hidden="true" />
+              <circle id="geometry-scroll-point" class="geometry-scroll-point" cx="0" cy="0" r="6" visibility="hidden" aria-hidden="true" />
               <text x="37" y="255">0</text><text x="36" y="174">0.75</text><text x="36" y="94">1.5</text><text x="36" y="34">2</text>
               <text x="62" y="275">0</text><text x="305" y="275">E</text><text x="577" y="275">1/6⁻</text>
             </svg>
-            <figcaption>Line derived from the closed-form turning radius. The endpoint is a one-sided limit, never a theorem value at E = 1/6.</figcaption>
+            <figcaption>Line derived from the closed-form turning radius. As you scroll this section, its cursor traces <i>D(E)</i> from 0.05 to 0.165; the endpoint is still only a one-sided limit.</figcaption>
+            <p class="chart-scroll-readout" id="geometry-scroll-readout">SCROLL TO TRACE THE GEOMETRIC BOUND</p>
           </figure>
         </div>
         <div class="geometry-caveat" data-reveal><span>KEY DISTINCTION</span><p>The maximum absolute excursion is r<sub>−</sub>³/3. The positive steep-ray excursion is r<sub>+</sub>³/3, and the peak-to-peak range is (r<sub>−</sub>³ + r<sub>+</sub>³)/3. They are not interchangeable.</p></div>

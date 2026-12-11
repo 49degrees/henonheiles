@@ -17,10 +17,11 @@ No API keys, external services, or remote font requests are required. The editor
 
 - A semantic paper introduction, exact bounded-well geometry, computed-value table, live calibration lab, context, references, and closing note.
 - SVG contours and analytic charts are generated from the same turning-radius and boundary functions used by the geometry checks. Energy changes update the contour, numerical results, and chart cursor; they never fabricate or imply an orbit.
+- Scroll-linked scenes restore the original paper's visual argument in plain JavaScript: the opening well contour draws and expands, a sticky four-beat stage scrubs the exact boundary and fixed/adaptive scale, the geometric-bound curve draws with a moving energy cursor, and the closing construction rotates into place. These are level sets and algebraic samples, never simulated orbits.
 - The lab exposes keyboard-operable energy, fixed-threshold, and normalized-fraction controls, numeric entry, exact energy presets, attainability status, and a reset action. Its energy domain is `0 < E < 1/6`, capped in the UI at `0.1665`. The one-sided graph endpoint is not treated as a theorem value.
 - Fixed and adaptive criteria are compared against the maximum absolute cubic excursion. Equality at the global maximum is identified as three points, not a shaded area. The positive steep-ray value and peak-to-peak range remain distinct.
 - The complete Markdown paper opens in a native dialog with a generated contents list, GFM tables, accessible KaTeX equations, code, references, and Appendix A's logged output. Markdown parsing, KaTeX code, and its stylesheet load only when the reader opens. The source document is unchanged; the reader normalizes single-line display-math delimiters for block rendering.
-- Reduced motion disables optional reveal effects and shows a static-reading status. All text and diagrams remain in document flow. Text selection, copy, context menus, and browser shortcuts are not blocked.
+- The motion toggle enables or pauses the optional scroll choreography. Reduced motion disables it and shows a static-reading status; every story beat remains readable in normal document flow, and the diagrams retain useful static states. Text selection, copy, context menus, and browser shortcuts are not blocked.
 - With JavaScript disabled, the page retains its stylesheet and readable paper content, controls remain safely disabled, and direct links to the complete source paper are available.
 
 ## Orbit explorer
