@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import assert from 'node:assert/strict';
-import { boundaryRadius, cubicPotential, ESCAPE_ENERGY, geometricValues, potential, TABLE_ROWS, thresholdValues } from '../src/geometry.js';
+import { boundaryRadius, cubicPotential, ESCAPE_ENERGY, geometricValues, potential, TABLE_ROWS, thresholdValues } from '../src/lib/geometry';
 
 test('closed-form roots satisfy the cubic and exact checks', () => {
   for (const { energy } of TABLE_ROWS) {

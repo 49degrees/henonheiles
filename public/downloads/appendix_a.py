@@ -1,6 +1,6 @@
 """
-Verification code for "Geometric Thresholds in the Hénon–Heiles System".
-Run: python appendix_a.py
+Verification code for "Geometric Calibration of Fixed-Fraction Action
+Thresholds in the Henon-Heiles System."  Run: python appendix_a.py
 All checks use assert: the script fails loudly if anything mismatches.
 """
 import sys

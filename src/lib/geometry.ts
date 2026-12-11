@@ -2,25 +2,25 @@ export const ESCAPE_ENERGY = 1 / 6;
 export const UNIT_THRESHOLD_ONSET = 9 / 64;
 export const TAU = 2 * Math.PI;
 
-export const clamp = (value, low = 0, high = 1) =>
+export const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
 
-export const mix = (a, b, t) => a + (b - a) * t;
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function smoothstep(start, end, value) {
+export function smoothstep(start: number, end: number, value: number) {
   const t = clamp((value - start) / (end - start));
   return t * t * (3 - 2 * t);
 }
 
-export function potential(x, y) {
+export function potential(x: number, y: number) {
   return (x * x + y * y) / 2 + cubicPotential(x, y);
 }
 
-export function cubicPotential(x, y) {
+export function cubicPotential(x: number, y: number) {
   return x * x * y - (y * y * y) / 3;
 }
 
-export function geometricValues(energy) {
+export function geometricValues(energy: number) {
   if (!(energy > 0 && energy < ESCAPE_ENERGY)) {
     throw new RangeError('The bounded-well theorem requires 0 < E < 1/6.');
   }
@@ -42,7 +42,7 @@ export function geometricValues(energy) {
   };
 }
 
-export function thresholdValues(energy, alpha, beta = 0.5) {
+export function thresholdValues(energy: number, alpha: number, beta = 0.5) {
   const geometry = geometricValues(energy);
   const betaEffective = alpha / geometry.D;
   const rAlpha = (3 * alpha) / (2 * (1 + alpha));
@@ -60,7 +60,7 @@ export function thresholdValues(energy, alpha, beta = 0.5) {
 }
 
 // The unique inner root is bracketed by (0, 1), including on saddle rays.
-export function boundaryRadius(energy, phi) {
+export function boundaryRadius(energy: number, phi: number) {
   const s = Math.sin(3 * phi);
   let low = 0;
   let high = 1;
@@ -73,7 +73,7 @@ export function boundaryRadius(energy, phi) {
   return (low + high) / 2;
 }
 
-export function boundaryPoints(energy, samples = 240) {
+export function boundaryPoints(energy: number, samples = 240) {
   return Array.from({ length: samples + 1 }, (_, i) => {
     const phi = (i / samples) * TAU;
     const r = boundaryRadius(energy, phi);
