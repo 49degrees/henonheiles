@@ -33,6 +33,8 @@ The bounded-well theorem and main-site controls are restricted to `0 < E < 1/6`;
 
 The source paper is preserved in both `research-paper.md` and `public/research-paper.md`. Appendix A's corrected onset energies are `0.002430` for `α = 0.05` and `0.008452` for `α = 0.10`; the downloadable script and output transcript are in `public/downloads/`. The illustrative passage protocol in the paper is not executed by the site.
 
+The Appendix A transcript is captured stdout from `python public/downloads/appendix_a.py` using Python 3.12.3, SymPy 1.14.0, NumPy 2.5.5, SciPy 1.18.1, and Matplotlib 3.11.2; the paper quotes the same output. Its onset energies match Eq. (7a); values printed by an earlier script version were stale and have been replaced.
+
 ## Project map
 
 - `index.html`: semantic main paper page, SVG figures, calibration controls, full-paper dialog, and no-JavaScript fallback.
