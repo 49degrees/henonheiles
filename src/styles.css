@@ -1060,8 +1060,8 @@ input[type="range"] {
 
 @media (max-width: 700px) {
   .hero-art {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 32%, rgba(0, 0, 0, 0.2) 50%, transparent 66%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 32%, rgba(0, 0, 0, 0.2) 50%, transparent 66%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 26%, rgba(0, 0, 0, 0.14) 36%, transparent 46%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 26%, rgba(0, 0, 0, 0.14) 36%, transparent 46%);
   }
 
   .hero {
