@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { thresholdValues } from '../src/geometry.js';
+import { geometricValues, thresholdValues } from '../src/geometry.js';
 
 test('optional reveal motion never replaces native scrolling or hides reading content', async ({ page }) => {
   await page.goto('/');
@@ -13,6 +13,52 @@ test('optional reveal motion never replaces native scrolling or hides reading co
   await page.mouse.wheel(0, 260);
   await page.waitForTimeout(120);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before + 200);
+});
+
+test('the scroll-scrubbed story expands the exact well and advances through four beats', async ({ page }) => {
+  await page.goto('/');
+  const scene = await page.locator('[data-scroll-scene="argument"]').evaluate((element) => ({
+    top: element.getBoundingClientRect().top + window.scrollY,
+    height: element.getBoundingClientRect().height,
+  }));
+  const scrollToProgress = (progress) => page.evaluate(({ top, height, progress: value }) => {
+    window.scrollTo(0, top - window.innerHeight * 0.4 + height * value);
+  }, { ...scene, progress });
+
+  await scrollToProgress(0.12);
+  await page.waitForTimeout(60);
+  const earlyEnergy = Number(await page.locator('#journey-energy').textContent());
+  const earlyBoundary = await page.locator('#journey-boundary').getAttribute('d');
+  await expect(page.locator('[data-scroll-beat="0"]')).toHaveClass(/is-active/);
+
+  await scrollToProgress(0.86);
+  await page.waitForTimeout(60);
+  const lateEnergy = Number(await page.locator('#journey-energy').textContent());
+  expect(lateEnergy).toBeGreaterThan(earlyEnergy + 0.07);
+  expect(await page.locator('#journey-boundary').getAttribute('d')).not.toBe(earlyBoundary);
+  await expect(page.locator('[data-scroll-beat="3"]')).toHaveClass(/is-active/);
+  await expect(page.locator('#journey-threshold-mode')).toHaveText('NORMALIZED β = 0.5');
+  expect(Number(await page.locator('#journey-bound').textContent())).toBeCloseTo(geometricValues(lateEnergy).D, 2);
+});
+
+test('the geometric proof curve draws with scroll and motion off restores a static page', async ({ page }) => {
+  await page.goto('/');
+  const section = await page.locator('#geometry').evaluate((element) => ({
+    top: element.getBoundingClientRect().top + window.scrollY,
+    height: element.getBoundingClientRect().height,
+  }));
+  await page.evaluate(({ top, height }) => {
+    const progress = 0.62;
+    window.scrollTo(0, top + progress * (height + window.innerHeight) - window.innerHeight);
+  }, section);
+  await page.waitForTimeout(60);
+  expect(Number(await page.locator('#geometry-chart-curve').evaluate((element) => element.style.strokeDashoffset))).toBeLessThan(0.5);
+  await expect(page.locator('#geometry-scroll-readout')).toContainText('SCROLL ENERGY E =');
+
+  await page.getByRole('button', { name: 'MOTION ON' }).click();
+  await expect(page.locator('.journey-visual')).toHaveCSS('position', 'static');
+  expect(await page.locator('#geometry-chart-curve').evaluate((element) => element.style.strokeDashoffset)).toBe('');
+  expect(await page.locator('#journey-energy').textContent()).toBe('0.0500');
 });
 
 test('the fixed-threshold chart and live verdict remain linked to exact geometry', async ({ page }) => {

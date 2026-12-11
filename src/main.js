@@ -1,4 +1,5 @@
 import { boundaryPoints, geometricValues, thresholdValues } from './geometry.js';
+import { createScrollScenes } from './scroll-scenes.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -9,6 +10,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let thresholdMode = 'fixed';
 let currentEnergy = 0.1;
 let revealObserver = null;
+let scrollScenes = null;
 let markdownProcessorPromise = null;
 let paperLoaded = false;
 let paperLoadingPromise = null;
@@ -57,7 +59,9 @@ function drawGeometryCurve() {
     const energy = Math.max(0.0001, (ENERGY_MAX * index) / 220);
     points.push({ energy, value: geometricValues(energy).D });
   }
-  $('#geometry-chart-curve').setAttribute('d', svgPath(points, ({ energy, value }) => [68 + (energy / ENERGY_MAX) * 552, 250 - (value / 2) * 220]));
+  const curve = svgPath(points, ({ energy, value }) => [68 + (energy / ENERGY_MAX) * 552, 250 - (value / 2) * 220]);
+  $('#geometry-chart-curve').setAttribute('d', curve);
+  $('#geometry-chart-guide').setAttribute('d', curve);
 }
 
 function updateGeometryCursor(energy) {
@@ -402,6 +406,7 @@ function setMotion(enabled) {
       ? 'Motion is off because your system requests reduced motion.'
       : 'Turn on optional reveal effects; all content stays readable.';
   motionStatus.hidden = effective;
+  scrollScenes?.setEnabled(effective);
   if (effective && 'IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver((entries, currentObserver) => {
       for (const entry of entries) {
@@ -588,6 +593,8 @@ function initialize() {
   initializePaperReader();
   initializeLab();
   initializeMotion();
+  scrollScenes = createScrollScenes();
+  scrollScenes.setEnabled(document.body.classList.contains('motion-enabled'));
 }
 
 initialize();
