@@ -1,4 +1,4 @@
-python 3.12.3, sympy 1.14.0, numpy 2.4.4, scipy 1.17.1, matplotlib 3.10.8
+python 3.11.2, sympy 1.14.0, numpy 2.4.6, scipy 1.17.1, matplotlib 3.11.2
 
      E      r_-      r_+    D_abs  (V3/E)_steep  D_range
 --------------------------------------------------------
@@ -24,10 +24,10 @@ D_abs(0.05)=0.3196, ratio D(1/6)/D(0.05)=6.259
 D_abs=1 at E=9/64=0.140625 (computed 0.140625)
 
 Small-E asymptotics, D_abs vs (2*sqrt(2)/3)*sqrt(E)*(1 + sqrt(2E)):
-  E=1e-05: D/lead = 1.00450, 1+sqrt(2E) = 1.00447
-  E=1e-04: D/lead = 1.01438, 1+sqrt(2E) = 1.01414
-  E=1e-03: D/lead = 1.04720, 1+sqrt(2E) = 1.04472
-  E=1e-02: D/lead = 1.16994, 1+sqrt(2E) = 1.14142
+  E=1e-05: D/lead = 1.00450,  1+sqrt(2E) = 1.00447
+  E=1e-04: D/lead = 1.01438,  1+sqrt(2E) = 1.01414
+  E=1e-03: D/lead = 1.04720,  1+sqrt(2E) = 1.04472
+  E=1e-02: D/lead = 1.16994,  1+sqrt(2E) = 1.14142
   (at E=0.05 the leading term alone gives 0.2108 vs D_abs = 0.3196: it is a small-E check only)
 E=0.0200: max|V3|=0.003366 (grid) vs r_-^3/3=0.003368;  max V3=0.002219 vs r_+^3/3=0.002233
 E=0.0500: max|V3|=0.015932 (grid) vs r_-^3/3=0.015978;  max V3=0.008087 vs r_+^3/3=0.008089
@@ -38,8 +38,8 @@ E=0.1650: max|V3|=0.277416 (grid) vs r_-^3/3=0.277832;  max V3=0.041086 vs r_+^3
 Lemma 1 checks passed (boundary, monotonicity, brute force).
 
 Attainability of fixed alpha (geometrically attainable iff E >= E_alpha):
-  alpha=0.05: r_alpha=0.1429, E_alpha=0.006024
-  alpha=0.10: r_alpha=0.2727, E_alpha=0.010300
+  alpha=0.05: r_alpha=0.0714, E_alpha=0.002430
+  alpha=0.10: r_alpha=0.1364, E_alpha=0.008452
   alpha=0.25: r_alpha=0.3000, E_alpha=0.036000
   alpha=0.50: r_alpha=0.5000, E_alpha=0.083333
   alpha=0.75: r_alpha=0.6429, E_alpha=0.118076
