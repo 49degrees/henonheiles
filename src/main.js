@@ -90,13 +90,17 @@ function initHero() {
     if (note) note.hidden = enabled;
   }
 
+  let lastPainted = -1;
   function paint() {
     if (!scene) return;
     if (!enabled) return;
     const rect = hero.getBoundingClientRect();
     const progress = clamp(-rect.top / Math.max(rect.height * 0.85, 1), 0, 1);
-    scene.setProgress(progress);
-    scene.setEnergy(mix(0.125, 0.158, progress));
+    // Skip redraws smaller than a pixel of travel: the hero mesh is the most
+    // expensive main-thread drawing on the page.
+    if (Math.abs(progress - lastPainted) < 0.0015) return;
+    lastPainted = progress;
+    scene.setFrame(progress, mix(0.125, 0.158, progress));
   }
 
   function onScroll() {
@@ -135,7 +139,23 @@ async function initWorldSection() {
   const section = $('#world');
   const canvas = $('#world-canvas');
   if (!section || !canvas) return;
-  // Three.js is its own chunk: the rest of the page never waits for it.
+  // Three.js is its own chunk and is fetched only when the reader approaches
+  // the section, so first paint never waits for it.
+  await new Promise((resolve) => {
+    if (!('IntersectionObserver' in window)) {
+      resolve();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        resolve();
+      },
+      { threshold: 0.02, rootMargin: '300px 0px' },
+    );
+    observer.observe(section);
+  });
   const { initWorld } = await import('./scenes/world.js');
   const stage = initWorld({
     section,

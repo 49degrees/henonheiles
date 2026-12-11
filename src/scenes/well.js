@@ -229,6 +229,11 @@ export function createWellScene(canvas, { mode = 'hero', energy = 0.125, progres
       state.progress = next;
       render();
     },
+    setFrame(nextProgress, nextEnergy) {
+      state.progress = nextProgress;
+      state.energy = nextEnergy;
+      render();
+    },
     setOrbit(points) {
       orbit = Array.isArray(points) ? points : null;
       render();

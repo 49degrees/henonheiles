@@ -258,9 +258,28 @@ export function initWorld({ section, canvas, fallback, readouts, reduceMotion })
     }
   };
 
+  let contourEnergy = -1;
+
+  function updateReadouts(energy) {
+    if (!readouts) return;
+    const values = geometricValues(energy);
+    readouts.energy.textContent = energy.toFixed(4);
+    readouts.d.textContent = values.D.toFixed(4);
+    readouts.fixed.textContent =
+      values.D >= 1 ? `reachable · ${(100 / values.D).toFixed(0)}% of the range` : 'not reachable below 9/64';
+    readouts.adaptive.textContent = `reachable · ${(BETA * 100).toFixed(0)}% of the range`;
+  }
+
   function setEnergy(energy, { rebuild = true } = {}) {
     stage.energy = energy;
-    if (!rebuild) return;
+    updateReadouts(energy);
+    // Rebuilding the level curves is the expensive part of a scroll frame, so
+    // it only happens when the energy has moved by more than a thousandth.
+    if (!rebuild || Math.abs(energy - contourEnergy) < 8e-4) {
+      render();
+      return;
+    }
+    contourEnergy = energy;
     const values = geometricValues(energy);
 
     clearGroup(wellGroup);
@@ -278,13 +297,6 @@ export function initWorld({ section, canvas, fallback, readouts, reduceMotion })
       fixedGroup.add(lineFromPoints(run, fixedMaterial));
     }
 
-    if (readouts) {
-      readouts.energy.textContent = energy.toFixed(4);
-      readouts.d.textContent = values.D.toFixed(4);
-      readouts.fixed.textContent =
-        values.D >= 1 ? `reachable · ${(100 / values.D).toFixed(0)}% of the range` : 'not reachable below 9/64';
-      readouts.adaptive.textContent = `reachable · ${(BETA * 100).toFixed(0)}% of the range`;
-    }
     render();
   }
 

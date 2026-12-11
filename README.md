@@ -127,7 +127,25 @@ endpoints at 1/6 are one-sided limits. The positive steep-ray excursion is kept 
 maximum absolute excursion and the peak-to-peak range. Shading is a level-set inequality, not an
 area normalization or a probability.
 
+## Performance, fallbacks and shipping
+
+- First paint does not wait for Three.js: the 3D module is a separate chunk, fetched when the reader
+  approaches that section (or immediately on a deep link). The hero mesh redraws only when the
+  scroll position has moved by more than a thousandth of its range, and the world rebuilds its level
+  curves only when the energy moves by more than `8e-4`.
+- A scroll through the whole page produced no main-thread long task (over 50 ms) in a
+  software-rendered Chrome; the only long task on load was the first KaTeX typeset (~120 ms). Real
+  frame rates still need a check on a machine with a GPU — this sandbox's Chrome runs `--disable-gpu`.
+- Reduced motion: the world holds one fixed view, the wheel is static, the hero does not follow
+  scroll, and the motion control still reports its state.
+- No WebGL: a static top-view SVG of the same curves, the launch button hidden, and the rest of the
+  page unchanged. No JavaScript: a banner above the article links to the complete paper, and the
+  prose stays readable.
+- Mobile: the navigation collapses into a scrollable row under the header, the 3D camera widens its
+  framing, and the lab controls stack. Checked at 390 × 844 with no horizontal overflow.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` builds with `npm ci && npm run build` and publishes `dist/` to
-GitHub Pages; `CNAME` points the site at henonheiles.com.
+GitHub Pages; `CNAME` (root and `public/`) points the site at henonheiles.com. The build writes
+absolute `/assets/...` paths, which is correct for an apex domain.
